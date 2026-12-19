@@ -1,0 +1,41 @@
+item_id,en,tr,difficulty
+w01,reluctant,isteksiz,0.45
+w02,abundant,bol,0.40
+w03,ambiguous,belirsiz,0.50
+w04,inevitable,kaçınılmaz,0.45
+w05,thorough,kapsamlı,0.55
+w06,vague,muğlak,0.50
+w07,diligent,çalışkan,0.55
+w08,obsolete,modası geçmiş,0.60
+w09,scarce,kıt,0.55
+w10,tedious,sıkıcı,0.60
+w11,feasible,uygulanabilir,0.50
+w12,blunt,açık sözlü,0.55
+w13,frugal,tutumlu,0.70
+w14,candid,samimi,0.65
+w15,meticulous,titiz,0.70
+w16,resilient,dayanıklı,0.50
+w17,eloquent,belagatli,0.75
+w18,cumbersome,hantal,0.75
+w19,tentative,geçici,0.60
+w20,arbitrary,keyfi,0.55
+w21,versatile,çok yönlü,0.50
+w22,notorious,kötü şöhretli,0.60
+w23,subtle,ince,0.55
+w24,prudent,ihtiyatlı,0.75
+w25,deliberate,kasıtlı,0.50
+w26,mundane,sıradan,0.70
+w27,trivial,önemsiz,0.45
+w28,ubiquitous,her yerde bulunan,0.80
+w29,vivid,canlı,0.40
+w30,hostile,düşmanca,0.45
+w31,ominous,uğursuz,0.80
+w32,lenient,hoşgörülü,0.75
+w33,adjacent,bitişik,0.60
+w34,elusive,yakalanması zor,0.80
+w35,sparse,seyrek,0.65
+w36,fragile,kırılgan,0.40
+w37,gullible,saf,0.85
+w38,steep,dik,0.35
+w39,brittle,gevrek,0.80
+w40,swift,hızlı,0.40

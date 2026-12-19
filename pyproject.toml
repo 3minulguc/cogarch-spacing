@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cogarch"
+version = "0.1.0"
+description = "Massed vs spaced vocabulary study modeled with ACT-R, SOAR and CLARION on a shared CoALA framework (CSE3271 term project)"
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas", "matplotlib", "pyyaml"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["cogarch*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

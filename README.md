@@ -1,0 +1,50 @@
+# cogarch-spacing
+
+**Does cramming the night before work?** A CSE3271 Cognitive Architectures term project.
+
+We compare massed study (all repetitions the evening before the exam) with spaced study
+(repetitions spread over days) of 40 English-Turkish vocabulary flashcards, and ask how
+each schedule affects recall accuracy and latency on the exam (day 7) and one week
+later (day 14). The same task is modeled in three cognitive architectures, all mapped
+onto the CoALA framework (Sumers et al., 2024):
+
+| Model | Owner | Key mechanism |
+| --- | --- | --- |
+| ACT-R (primary) | Yiğit | Base-level activation with activation-dependent decay (Pavlik & Anderson, 2005) |
+| SOAR | Cavit | Decision cycle, semantic/episodic memory, chunking |
+| CLARION | Emin | Implicit (bottom) and explicit (top) levels |
+| Core, simulator, evaluation | Kerem | Shared interface, schedules, metrics, plots |
+
+## Quick start
+
+```bash
+pip install -e ".[dev]"
+python -m cogarch.sim.schedules                      # writes schedules/*.json
+python -m cogarch.sim.runner --model dummy --schedule massed spaced --seeds 0-29
+python -m cogarch.eval.metrics                       # prints summary table
+python -m cogarch.eval.plots                         # writes figures/*.png
+pytest
+```
+
+## Layout
+
+```
+cogarch/core/      shared types, MemoryModel base class, CoALA trace writer
+cogarch/sim/       schedule generator and runner
+cogarch/eval/      metrics and plots
+cogarch/models/    dummy (template), actr, soar, clarion
+data/items.csv     40 English-Turkish word pairs
+schedules/         generated study/test schedules (JSON)
+results/<model>/   per-seed CSV results
+docs/ report/ slides/
+```
+
+## Adding a model
+
+Copy `cogarch/models/dummy/` to `cogarch/models/<name>/`, implement `reset`, `study`
+and `test`, keep parameters in `params.yaml`, and expose `create_model()` from the
+package's `__init__.py`. See `CLAUDE.md` for the shared rules.
+
+## License
+
+MIT

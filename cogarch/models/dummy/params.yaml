@@ -1,0 +1,9 @@
+# Dummy baseline: NOT a cognitive architecture. It exists so the pipeline runs end to
+# end and as a template for the real models. Retention is exponential in the time
+# since the last study, with a time constant that grows with the number of studies.
+tau_hours: 20.0        # retention time constant per study repetition (made up, template only)
+difficulty_weight: 0.5 # how much item difficulty shortens retention (made up)
+latency_base_s: 0.8    # minimum response time (made up)
+latency_scale_s: 1.5   # extra time for weak memories (made up)
+fail_latency_s: 4.0    # time before giving up (made up)
+learner_noise_sd: 0.15 # between-learner multiplicative noise on tau (made up)
