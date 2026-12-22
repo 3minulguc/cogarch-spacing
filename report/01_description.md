@@ -21,8 +21,8 @@ difference?*
 
 Hypotheses:
 
-- H1: One week after the exam (day 14), spaced study yields higher recall than massed study.
-- H2: The difference is small on the exam day (day 7) and grows by day 14.
+- H1: Seven days after the last study, spaced study yields higher recall than massed study.
+- H2: The difference is small on the exam day (day 7) and grows by the 7-day test.
 - H3: Correct recalls of weaker memories take longer.
 
 Objectives: (1) summarize the evidence on the spacing effect, (2) build a computational
@@ -34,9 +34,10 @@ shared criteria, and (5) evaluate every model against criteria fixed in advance.
 
 We use a self-generated synthetic task: 40 English-Turkish word pairs (B2-C1 level,
 `data/items.csv`) with a difficulty rating. Every simulated learner sees each pair eight
-times. In the massed condition all eight repetitions happen on day 6 at 19:00; in the
+times. In the massed condition all eight repetitions happen on the evening of day 6; in the
 spaced condition two repetitions happen on each of days 0, 2, 4 and 6. Tests without
-feedback take place on day 7 at 09:00 and day 14 at 09:00. Each condition is run with 30
+feedback take place 12 hours after the last study (day 7, the exam) and exactly 7 days
+after it. Both intervals are identical for every word in both conditions. Each condition is run with 30
 simulated learners whose parameters vary slightly. The simulation exposes each model's
 decision process and its qualitative predictions; it is compared with published findings
 (Cepeda et al., 2006) rather than fitted to human data. No human-participant data were

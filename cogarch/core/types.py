@@ -29,7 +29,7 @@ class Event:
     t: float
     type: EventType
     item_id: str
-    label: str = ""     # tests: "exam_day7" | "retention_day14"; study: session name
+    label: str = ""     # tests: "exam_day7" | "retention_7d"; study: session name
 
 
 @dataclass
@@ -55,4 +55,6 @@ class Response:
     recalled: bool          # produced the correct Turkish answer
     answer: str | None      # produced answer, None if nothing retrieved
     latency_s: float        # retrieval time in seconds
+    p_recall: float         # the model's recall probability for this trial, 0..1,
+                            # computed before `recalled` is drawn from it
     trace: list[TraceEvent] = field(default_factory=list)

@@ -13,7 +13,7 @@ import pandas as pd
 from cogarch.sim.schedules import ROOT
 
 RESULTS = ROOT / "results"
-TEST_ORDER = ["exam_day7", "retention_day14"]
+TEST_ORDER = ["exam_day7", "retention_7d"]
 
 
 def load_results(models: list[str] | None = None, results_dir: Path = RESULTS) -> pd.DataFrame:
@@ -28,9 +28,10 @@ def load_results(models: list[str] | None = None, results_dir: Path = RESULTS) -
 
 
 def per_learner(df: pd.DataFrame) -> pd.DataFrame:
-    """Accuracy and mean correct latency for each simulated learner."""
+    """Accuracy, mean recall probability and mean correct latency for each simulated learner."""
     g = df.groupby(["model", "schedule", "test_label", "seed"])
     out = g["recalled"].mean().rename("accuracy").to_frame()
+    out["p_recall"] = g["p_recall"].mean()
     out["latency_correct_s"] = df[df.recalled == 1].groupby(
         ["model", "schedule", "test_label", "seed"])["latency_s"].mean()
     return out.reset_index()
@@ -41,7 +42,7 @@ def summary(df: pd.DataFrame) -> pd.DataFrame:
     pl = per_learner(df)
     g = pl.groupby(["model", "schedule", "test_label"])
     s = g.agg(accuracy=("accuracy", "mean"), sd=("accuracy", "std"), n=("accuracy", "size"),
-              latency_correct_s=("latency_correct_s", "mean")).reset_index()
+              p_recall=("p_recall", "mean"), latency_correct_s=("latency_correct_s", "mean")).reset_index()
     s["ci95"] = 1.96 * s["sd"] / np.sqrt(s["n"])
     return s.drop(columns="sd")
 
@@ -54,26 +55,26 @@ def spacing_effect(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def forgetting(df: pd.DataFrame) -> pd.DataFrame:
-    """Day-7 accuracy minus day-14 accuracy for every model and schedule."""
+    """Exam accuracy minus 7-day retention accuracy for every model and schedule."""
     s = summary(df).pivot_table(index=["model", "schedule"], columns="test_label", values="accuracy")
-    s["forgetting"] = s["exam_day7"] - s["retention_day14"]
+    s["forgetting"] = s["exam_day7"] - s["retention_7d"]
     return s.reset_index()
 
 
 def criteria(df: pd.DataFrame) -> pd.DataFrame:
     """The three success criteria fixed in advance, evaluated per model.
 
-    C1: spaced > massed on day 14.
-    C2: the spacing effect is larger on day 14 than on day 7.
-    C3: correct latency rises as memory weakens (day-14 latency > day-7 latency, pooled).
+    C1: spaced > massed 7 days after the last study.
+    C2: the spacing effect is larger after 7 days than at the exam.
+    C3: correct latency rises as memory weakens (7-day latency > exam latency, pooled).
     """
     se = spacing_effect(df).pivot_table(index="model", columns="test_label", values="spacing_effect")
     s = summary(df)
     lat = s.pivot_table(index="model", columns="test_label", values="latency_correct_s")
     out = pd.DataFrame(index=se.index)
-    out["C1_spaced_beats_massed_day14"] = se["retention_day14"] > 0
-    out["C2_effect_grows"] = se["retention_day14"] > se["exam_day7"]
-    out["C3_latency_rises"] = lat["retention_day14"] > lat["exam_day7"]
+    out["C1_spaced_beats_massed_7d"] = se["retention_7d"] > 0
+    out["C2_effect_grows"] = se["retention_7d"] > se["exam_day7"]
+    out["C3_latency_rises"] = lat["retention_7d"] > lat["exam_day7"]
     return out.reset_index()
 
 
@@ -85,7 +86,7 @@ def main(argv: list[str] | None = None) -> None:
     pd.set_option("display.width", 140)
     print("== Summary ==\n", summary(df).round(3).to_string(index=False))
     print("\n== Spacing effect (spaced - massed) ==\n", spacing_effect(df).round(3).to_string(index=False))
-    print("\n== Forgetting (day 7 - day 14) ==\n", forgetting(df).round(3).to_string(index=False))
+    print("\n== Forgetting (exam - 7 days) ==\n", forgetting(df).round(3).to_string(index=False))
     print("\n== Success criteria ==\n", criteria(df).to_string(index=False))
 
 

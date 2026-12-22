@@ -4,8 +4,8 @@
 
 We compare massed study (all repetitions the evening before the exam) with spaced study
 (repetitions spread over days) of 40 English-Turkish vocabulary flashcards, and ask how
-each schedule affects recall accuracy and latency on the exam (day 7) and one week
-later (day 14). The same task is modeled in three cognitive architectures, all mapped
+each schedule affects recall accuracy and latency on the exam (day 7) and 7 days
+after the last study. The same task is modeled in three cognitive architectures, all mapped
 onto the CoALA framework (Sumers et al., 2024):
 
 | Model | Owner | Key mechanism |
