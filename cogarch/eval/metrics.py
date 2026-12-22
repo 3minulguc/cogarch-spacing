@@ -47,11 +47,40 @@ def summary(df: pd.DataFrame) -> pd.DataFrame:
     return s.drop(columns="sd")
 
 
+def paired_differences(df: pd.DataFrame) -> pd.DataFrame:
+    """spaced minus massed accuracy of each simulated learner.
+
+    A seed is the same learner in both schedules, so the schedules are compared within
+    learners. Seeds that ran in only one schedule are dropped.
+    """
+    wide = per_learner(df).pivot_table(
+        index=["model", "test_label", "seed"], columns="schedule", values="accuracy")
+    wide = wide.reindex(columns=["massed", "spaced"]).dropna()
+    wide["difference"] = wide["spaced"] - wide["massed"]
+    return wide.reset_index()
+
+
 def spacing_effect(df: pd.DataFrame) -> pd.DataFrame:
-    """spaced minus massed accuracy for every model and test."""
-    s = summary(df).pivot_table(index=["model", "test_label"], columns="schedule", values="accuracy")
-    s["spacing_effect"] = s.get("spaced") - s.get("massed")
+    """Mean paired spacing effect with its 95% CI for every model and test.
+
+    The CIs in summary() describe each schedule on its own and include the differences
+    between learners; use this one to judge the difference between schedules.
+    """
+    g = paired_differences(df).groupby(["model", "test_label"])
+    s = g[["massed", "spaced"]].mean()
+    s["spacing_effect"] = g["difference"].mean()
+    s["ci95"] = 1.96 * g["difference"].std() / np.sqrt(g.size())
+    s["n"] = g.size()
     return s.reset_index()
+
+
+def effect_growth(df: pd.DataFrame) -> pd.DataFrame:
+    """How much the spacing effect grows from the exam to 7 days, paired by learner (C2)."""
+    d = paired_differences(df).pivot(index=["model", "seed"], columns="test_label", values="difference")
+    growth = (d["retention_7d"] - d["exam_day7"]).dropna()
+    g = growth.groupby("model")
+    return pd.DataFrame({"growth": g.mean(), "ci95": 1.96 * g.std() / np.sqrt(g.size()),
+                         "n": g.size()}).reset_index()
 
 
 def forgetting(df: pd.DataFrame) -> pd.DataFrame:
@@ -85,7 +114,9 @@ def main(argv: list[str] | None = None) -> None:
     df = load_results(args.models)
     pd.set_option("display.width", 140)
     print("== Summary ==\n", summary(df).round(3).to_string(index=False))
-    print("\n== Spacing effect (spaced - massed) ==\n", spacing_effect(df).round(3).to_string(index=False))
+    print("\n== Spacing effect (spaced - massed, paired by seed, 95% CI) ==\n", spacing_effect(df).round(3).to_string(index=False))
+    print("\n== Growth of the effect from exam to 7 days (paired by seed, 95% CI) ==\n",
+          effect_growth(df).round(3).to_string(index=False))
     print("\n== Forgetting (exam - 7 days) ==\n", forgetting(df).round(3).to_string(index=False))
     print("\n== Success criteria ==\n", criteria(df).to_string(index=False))
 

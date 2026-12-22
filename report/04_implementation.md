@@ -15,6 +15,8 @@ Commands: see README.
 - C1: recall accuracy 7 days after the last study is higher after spaced than after massed study.
 - C2: the spacing effect (spaced minus massed accuracy) is larger after 7 days than at the exam.
 - C3: correct-recall latency is longer when memory is weaker (7 days > exam).
+- Differences between schedules are tested within learners: a seed is the same simulated
+  learner in both schedules, so we report the mean paired difference with its 95% CI.
 - Qualitative agreement with the direction of published findings (Cepeda et al., 2006).
 A dummy baseline (exponential forgetting, no spacing mechanism) fails C1, showing the
 criteria are not trivially met.
