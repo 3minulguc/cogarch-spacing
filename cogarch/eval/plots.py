@@ -9,11 +9,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from cogarch.eval.metrics import TEST_ORDER, load_results, spacing_effect, summary  # noqa: E402
+from cogarch.core import RULES  # noqa: E402
 from cogarch.sim.schedules import ROOT  # noqa: E402
 
 FIGURES = ROOT / "figures"
 COLORS = {"massed": "#d1495b", "spaced": "#2e86ab", "expanding": "#66a182"}
-LABELS = {"exam_day7": "Exam (day 7)", "retention_7d": "7 days after last study"}
+LABELS = {"exam_day7": "Exam", "retention_7d": "7 days", "retention_14d": "14 days",
+          "retention_21d": "21 days", "retention_28d": "28 days"}  # time since the last study
 
 
 def plot_accuracy(models: list[str] | None = None) -> list:
@@ -89,11 +91,40 @@ def plot_spacing_effect(models: list[str] | None = None):
     return out
 
 
+def plot_rules(models: list[str] | None = None):
+    """Every model (row) under every learning rule (column)."""
+    df = load_results(models, rule=None)
+    names = sorted(df.model.unique())
+    fig, axes = plt.subplots(len(names), len(RULES), figsize=(3.1 * len(RULES), 2.7 * len(names) + 0.4),
+                             sharex=True, sharey=True, squeeze=False)
+    for row, m in zip(axes, names):
+        for ax, (rule, title) in zip(row, RULES.items()):
+            part = df[(df.model == m) & (df["rule"] == rule)]
+            if len(part):
+                s = summary(part)
+                for sched in ("massed", "spaced"):
+                    ss = s[s.schedule == sched].set_index("test_label").reindex(TEST_ORDER)
+                    ax.errorbar(range(len(TEST_ORDER)), ss.accuracy, yerr=ss.ci95, marker="o",
+                                capsize=3, color=COLORS[sched], label=sched)
+            ax.set_title(f"{m}, {rule}: {title}", fontsize=10)
+            ax.set_xticks(range(len(TEST_ORDER)), [LABELS[t] for t in TEST_ORDER], fontsize=8)
+            ax.set_ylim(0, 1)
+            ax.grid(axis="y", alpha=0.3)
+        row[0].set_ylabel("Recall accuracy")
+    axes[0][0].legend(frameon=False, fontsize=8)
+    fig.tight_layout()
+    FIGURES.mkdir(exist_ok=True)
+    out = FIGURES / "rules_comparison.png"
+    fig.savefig(out, dpi=200)
+    return out
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--models", nargs="*")
     args = ap.parse_args(argv)
-    for p in [*plot_accuracy(args.models), plot_spacing_effect(args.models)]:
+    for p in [*plot_accuracy(args.models), plot_spacing_effect(args.models),
+              plot_rules(args.models)]:
         print(f"wrote {p.relative_to(ROOT)}")
 
 

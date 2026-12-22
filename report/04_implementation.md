@@ -7,8 +7,8 @@ core (`cogarch/core`), schedule generator and runner (`cogarch/sim`), metrics an
 model in `params.yaml` with sources.
 
 ## Demonstration procedure
-Two schedules (massed, spaced) x 30 simulated learners (seeds 0-29) x 3 models, each
-learner seeing 40 items x 8 study repetitions, tested at the exam (day 7) and 7 days after the last study, without feedback.
+Two schedules (massed, spaced) x 4 learning rules x 30 simulated learners (seeds 0-29) x 3 models, each
+learner seeing 40 items x 8 study repetitions, tested at the exam (day 7) and 7, 14, 21 and 28 days after the last study, without feedback.
 Commands: see README.
 
 ## Evaluation criteria (fixed before running the models)

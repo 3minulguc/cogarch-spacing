@@ -8,8 +8,10 @@ def test_dummy_end_to_end(tmp_path):
     model, params = load_model("dummy")
     out = run_one(model, params, "massed", seed=0, out_dir=tmp_path, trace=True)
     df = pd.read_csv(out)
-    assert len(df) == 80  # 40 items x 2 tests
-    assert set(df.test_label) == {"exam_day7", "retention_7d"}
+    assert len(df) == 200  # 40 items x 5 tests
+    assert set(df.test_label) == {"exam_day7", "retention_7d", "retention_14d", "retention_21d",
+                                   "retention_28d"}
+    assert set(df["rule"]) == {"R1"}
     assert (tmp_path / "massed_seed0_trace.jsonl").exists()
 
 
