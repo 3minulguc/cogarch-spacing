@@ -17,9 +17,9 @@ class Item:
     """One flashcard: English cue on the front, Turkish answer on the back."""
 
     item_id: str        # "w01"
-    en: str             # "reluctant"
-    tr: str             # "isteksiz"
-    difficulty: float   # 0.0 (easy) .. 1.0 (hard)
+    en: str             # "fig"
+    tr: str             # "incir"
+    difficulty: float   # 0.0 (easy) .. 1.0 (hard), see README
 
 
 @dataclass(frozen=True)
