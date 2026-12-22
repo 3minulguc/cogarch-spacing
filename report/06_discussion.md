@@ -5,7 +5,9 @@ TODO
 
 ## Strengths, limitations, and future improvements
 TODO. Known limitations: synthetic task, no fit to human data, parameters taken from the
-literature rather than estimated, single item type.
+literature rather than estimated, single item type. Item difficulty is a proxy: both AoA
+norms were collected from native speakers of each language, not from Turkish learners of
+English, and the equal weighting of the two languages is our assumption.
 
 ## Conclusion
 TODO
