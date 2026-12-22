@@ -32,8 +32,20 @@ shared criteria, and (5) evaluate every model against criteria fixed in advance.
 
 ## Scope, task, and materials
 
-We use a self-generated synthetic task: 40 English-Turkish word pairs (B2-C1 level,
-`data/items.csv`) with a difficulty rating. Every simulated learner sees each pair eight
+The task is synthetic, but its word list comes from published norms: 40 English-Turkish
+word pairs (`data/items.csv`). The Turkish words, their English translations and their
+Turkish age of acquisition (AoA) are from Göz, Tekcan, and Aktan Erciyes (2017), using the
+ratings given by university students; English AoA is from Kuperman, Stadthagen-Gonzalez, and
+Brysbaert (2012). The pairs were selected by rule, not by hand (`data/build_items.py`): we
+excluded cognates and words with an English AoA below 8 years, then took 40 evenly spaced
+ranks from the 140 remaining pairs ordered by difficulty. Difficulty (0-1) is the mean of the
+two AoA values after min-max scaling. Neither source rates difficulty directly; we use AoA as
+a proxy: words acquired later are assumed to be harder. For English this has support: the
+same AoA ratings correlate with measured word difficulty for Spanish, German and Chinese
+learners of English (Spearman .44 to .55 in magnitude; Mayer Martins et al., 2026). No such
+data for Turkish learners were found.
+
+Every simulated learner sees each pair eight
 times. In the massed condition all eight repetitions happen on the evening of day 6; in the
 spaced condition two repetitions happen on each of days 0, 2, 4 and 6. Tests without
 feedback take place 12 hours after the last study (day 7, the exam) and exactly 7 days

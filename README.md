@@ -33,11 +33,26 @@ cogarch/core/      shared types, MemoryModel base class, CoALA trace writer
 cogarch/sim/       schedule generator and runner
 cogarch/eval/      metrics and plots
 cogarch/models/    dummy (template), actr, soar, clarion
-data/items.csv     40 English-Turkish word pairs
+data/items.csv     40 English-Turkish word pairs with a difficulty from published norms
+data/items_norms.csv   the English and Turkish norm values behind each difficulty
+data/build_items.py    selection rule and sources; rebuilds both files
 schedules/         generated study/test schedules (JSON)
 results/<model>/   per-seed CSV results
 docs/ report/ slides/
 ```
+
+## Word list and difficulty
+
+The 40 pairs in `data/items.csv` come from published word norms, selected by rule in
+`data/build_items.py`:
+
+- Turkish words, English translations and Turkish age of acquisition (AoA):
+  [Göz, Tekcan & Aktan Erciyes (2017)](https://doi.org/10.3758/s13428-016-0817-y)
+- English AoA: [Kuperman, Stadthagen-Gonzalez & Brysbaert (2012)](https://doi.org/10.3758/s13428-012-0210-4)
+
+`difficulty` (0 easy, 1 hard) is the mean of the two AoA values, each scaled to 0-1. Neither
+source rates difficulty directly: AoA is a proxy, on the assumption that words acquired later
+are harder. The raw values for each word are in `data/items_norms.csv`.
 
 ## Adding a model
 
