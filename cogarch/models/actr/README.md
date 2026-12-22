@@ -1,8 +1,9 @@
 # actr model (owner: Yiğit)
 
-ACT-R base-level activation with activation-dependent decay (Pavlik & Anderson, 2005).
+ACT-R declarative memory with activation-dependent decay (Pavlik & Anderson, 2003, 2005).
+Pure Python/numpy reimplementation of the memory equations, not the ACT-R software.
 
-To start: copy `cogarch/models/dummy/` here (`__init__.py`, `model.py`, `params.yaml`),
-rename the class, set `name = "actr"`, then implement `reset`, `study` and `test`.
-Run: `python -m cogarch.sim.runner --model actr --seeds 0-29 --trace`.
-Write the CoALA map to `docs/coala_map_actr.md` and tests to `tests/test_actr.py`.
+- Run: `python -m cogarch.sim.runner --model actr --seeds 0-29 --trace`
+- Sensitivity analysis: `python -m cogarch.models.actr.sensitivity`
+- Tests: `pytest tests/test_actr.py`
+- CoALA map, worked trace and results: `docs/coala_map_actr.md`

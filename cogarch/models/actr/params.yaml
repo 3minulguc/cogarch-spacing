@@ -1,0 +1,26 @@
+# ACT-R model parameters.
+# [PA2003] = Pavlik, P. I., Jr., & Anderson, J. R. (2003). An ACT-R model of the spacing
+#            effect. Proc. 5th Int. Conf. on Cognitive Modeling (pp. 177-182). Table 1,
+#            fitted to Japanese-English vocabulary recall.
+# None of these values was tuned to our schedules.
+
+# --- activation and forgetting ---
+decay_intercept: 0.167     # a in d = c*exp(m) + a. Source: [PA2003] Table 1
+decay_scale: 0.232         # c in d = c*exp(m) + a. Source: [PA2003] Table 1
+between_session_scale: 0.031  # h, time between sessions counts h times as much. Source: [PA2003] Table 1
+session_gap_s: 1800.0      # a longer gap between two cards starts a new session. Our modelling choice
+min_lag_s: 1.0             # floor on trace age, avoids 0^-d. Numerical choice
+
+# --- retrieval ---
+threshold: -0.669          # tau. Source: [PA2003] Table 1
+noise_s: 0.252             # s of the logistic activation noise. Source: [PA2003] Table 1
+latency_factor_s: 1.0      # F in latency = F*exp(-A). TODO(source): assumed, affects latency scale only
+fixed_time_s: 0.5          # perceptual-motor time per answer. TODO(source): assumed
+
+# --- testing effect ---
+test_is_practice: true     # a successful retrieval adds a presentation (counted as an encoding in [PA2003])
+
+# --- differences between items and learners (our assumptions, not fitted) ---
+difficulty_weight: 0.5     # threshold shift per unit of difficulty, centred on the deck mean. TODO(source)
+learner_threshold_sd: 0.15 # SD of the additive learner noise on tau. TODO(source)
+learner_decay_sd: 0.10     # SD of the log-normal learner noise on a and c. TODO(source)
