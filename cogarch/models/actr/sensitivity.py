@@ -2,8 +2,8 @@
 
 python -m cogarch.models.actr.sensitivity [--seeds 0-29]
 
-Changes one parameter at a time and prints a Markdown table of accuracies and the
-spacing effect (spaced - massed). Analysis script only; the model does not use it.
+Changes one parameter at a time under rule R1 and prints a Markdown table of the spacing
+effect (spaced - massed accuracy, paired 95% CI). Analysis script only; the model does not use it.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from cogarch.sim.runner import load_model, parse_seeds, run_one
 VARIANTS = [
     ("baseline (params.yaml)", {}),
     ("no activation-dependent decay (c = 0)", {"decay_scale": 0.0}),
-    ("no testing effect", {"test_is_practice": False}),
+    ("successful tests also teach", {"test_is_practice": True}),
     ("h = 0.01", {"between_session_scale": 0.01}),
     ("h = 0.1", {"between_session_scale": 0.1}),
     ("h = 0.3", {"between_session_scale": 0.3}),
@@ -40,23 +40,25 @@ def accuracies(overrides: dict, seeds: list[int]):
     return per_learner(df).pivot(index="seed", columns=["test_label", "schedule"], values="accuracy")
 
 
+def effect(acc, label: str) -> str:
+    """Spaced - massed accuracy at one test with its paired 95% CI."""
+    diff = acc[label]["spaced"] - acc[label]["massed"]
+    return f"{diff.mean():+.3f} +/- {1.96 * diff.std() / len(diff) ** 0.5:.3f}"
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--seeds", default="0-29")
     args = ap.parse_args(argv)
     seeds = parse_seeds(args.seeds)
-    print("| Variant | Exam massed | Exam spaced | Exam effect "
-          "| 7 days massed | 7 days spaced | 7 days effect (95% CI) |")
-    print("| --- | --- | --- | --- | --- | --- | --- |")
+    print("| Variant | Exam effect | 7 days massed | 7 days spaced | 7 days effect | 21 days effect |")
+    print("| --- | --- | --- | --- | --- | --- |")
     for label, overrides in VARIANTS:
         acc = accuracies(overrides, seeds)
-        exam, late = acc["exam_day7"], acc["retention_7d"]
-        diff = late["spaced"] - late["massed"]
-        ci = 1.96 * diff.std() / len(diff) ** 0.5
-        print(f"| {label} | {exam['massed'].mean():.3f} | {exam['spaced'].mean():.3f} "
-              f"| {(exam['spaced'] - exam['massed']).mean():+.3f} "
-              f"| {late['massed'].mean():.3f} | {late['spaced'].mean():.3f} "
-              f"| {diff.mean():+.3f} +/- {ci:.3f} |")
+        week = acc["retention_7d"]
+        print(f"| {label} | {effect(acc, 'exam_day7')} "
+              f"| {week['massed'].mean():.3f} | {week['spaced'].mean():.3f} "
+              f"| {effect(acc, 'retention_7d')} | {effect(acc, 'retention_21d')} |")
 
 
 if __name__ == "__main__":

@@ -14,14 +14,18 @@ spacing helps: when total study is equal, more recent repetitions always count f
 favours cramming. Pavlik and Anderson (2003, 2005) let the decay of each new trace depend on
 the activation at the moment of study, d_j = c·exp(m) + a. Repeating a word that is still
 highly active adds a trace that fades quickly; repeating it after some forgetting adds a more
-durable one. In our model this is the only source of the spacing effect. Following the same
+durable one. Under our baseline rule this is the only source of the spacing effect. Following the same
 work, time between sessions is scaled down by a factor h, because forgetting is slower between
 sessions than within them (Pavlik & Anderson, 2003).
 
 **Retrieval.** A test succeeds when activation plus logistic noise exceeds a threshold, so
 recall probability is 1 / (1 + exp((τ - m) / s)). Latency falls exponentially with activation,
-so weak but successful retrievals are slow. A successful retrieval counts as a further
-presentation, which gives a simple testing effect.
+so weak but successful retrievals are slow. Tests do not strengthen memory, so an earlier test
+cannot change a later one.
+
+**Learning rules.** The four rules shared by all models (R1-R4) set how much a repetition
+teaches. In ACT-R the rule's weight multiplies the new trace, m = ln(Σ w_j·t_j^(-d_j)); a weight
+of zero adds no trace. Everything else, including all parameters, stays the same across rules.
 
 **Place in the CoALA design.** The card and current goal are held in working memory (goal and
 imaginal buffers). The word pairs form semantic memory. Retrieval is an internal action that
@@ -38,10 +42,15 @@ parameters are the values fitted by Pavlik and Anderson (2003, Table 1) to Japan
 vocabulary recall; they were not adjusted to our schedules. Latency scale, item difficulty and
 learner variability are our own assumptions.
 
-**What the model predicts.** Massed study is slightly ahead at the day-7 exam (0.78 vs 0.76)
-and behind 7 days after the last study (0.59 vs 0.64; paired difference 0.048 ± 0.013, 95% CI,
-30 simulated learners). The direction supports H1 and H2, but the advantage is modest and its
-size depends strongly on h.
+**What the model predicts.** Under the baseline rule R1, massed study is slightly ahead at the
+exam (0.79 vs 0.76) and behind 7 days after the last study (0.55 vs 0.59; paired difference
+0.045 ± 0.013, 95% CI, 30 simulated learners). The gap grows to 0.067 ± 0.021 after 14 days and
+0.081 ± 0.017 after 21 days. The direction supports H1 and H2, but the advantage is modest and
+its size depends strongly on h. The other rules show how far this depends on what a repetition
+teaches. Learning by effort (R3) keeps the 7-day advantage (0.083 ± 0.013). Counting one
+repetition per session (R2) enlarges it to 0.330 ± 0.066, largely because the rule itself leaves
+massed study with a single effective repetition. Learning only from successful recall (R4)
+reverses it (-0.070 ± 0.022).
 
 References for this section (for `07_references.md`):
 

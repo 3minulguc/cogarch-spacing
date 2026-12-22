@@ -7,108 +7,139 @@ Owner: Yiğit. Code: `cogarch/models/actr/`. Parameters and sources: `params.yam
 | CoALA element | ACT-R counterpart | In our code |
 | --- | --- | --- |
 | Working memory | goal and imaginal buffers | `observe` event: goal (study/test) and card content |
-| Semantic memory | declarative chunks, one per EN-TR pair | `traces`: presentation times and decay rates |
+| Semantic memory | declarative chunks, one per EN-TR pair | `traces`: presentation times, decay rates and weights |
 | Episodic memory | no separate store; the presentation history lives in activation | not modelled |
 | Procedural memory | productions "encode card", "retrieve", "respond" | fixed control flow of `study` / `test`; no production learning |
 | Internal action: retrieval | declarative request; succeeds above threshold | `retrieve` event |
 | Internal action: reasoning | none needed for this task | no `reason` event |
-| Internal action: learning | a new presentation of the chunk | `learn` event, after study and after successful recall |
+| Internal action: learning | a new presentation of the chunk | `learn` event after study, weighted by the shared learning rule; tests do not teach |
 | External action | typed or spoken answer | `act` event with answer and latency |
-| Decision cycle | observe -> retrieve -> act -> learn (test); observe -> learn (study) | one `cycle` number per card |
+| Decision cycle | observe -> retrieve -> act (test); observe -> learn (study) | one `cycle` number per card |
 
 ## Equations
 
-- Activation: `m = ln(sum_j age_j^(-d_j))`
+- Activation: `m = ln(sum_j w_j * age_j^(-d_j))`, where `w_j` is the learning-rule weight (1 under R1; weight 0 adds no trace)
 - Decay of presentation j: `d_j = c * exp(m at presentation j) + a`
 - Recall: `P = 1 / (1 + exp((tau - m) / s))`
 - Latency: `fixed + F * exp(-m_noisy)`; a failed retrieval takes `fixed + F * exp(-tau)`
 - Time between sessions is multiplied by `h` before ages are computed.
 
-## Worked trace: *reluctant* -> *isteksiz* (w01, seed 0)
+## Worked trace: *generation* -> *nesil* (w20, rule R1, seed 0)
 
-The first word and first seed were taken, not a selected example. `m` is the activation just
-before the event. Day counts from day 0, 09:00.
+Word ids follow difficulty, so w20 is a mid-difficulty word (0.358); the first seed was taken.
+`m` is the activation just before the event. Day counts from day 0, 09:00.
 
 **Massed**
 
 | Day | Step | m before | Decay of new trace | Outcome |
 | --- | --- | --- | --- | --- |
-| 6.403 | study 1 | - | 0.169 | chunk created |
-| 6.428 | study 2 | -1.303 | 0.233 |  |
-| 6.431 | study 3 | -0.568 | 0.302 |  |
-| 6.455 | study 4 | -0.680 | 0.288 |  |
-| 6.467 | study 5 | -0.505 | 0.311 |  |
-| 6.482 | study 6 | -0.417 | 0.324 |  |
-| 6.498 | study 7 | -0.357 | 0.334 |  |
-| 6.511 | study 8 | -0.293 | 0.344 |  |
-| 7.011 | exam | -0.322 | 0.339 | P = 0.85, recalled in 1.84 s |
-| 13.511 | 7 days after last study | -0.597 | 0.298 | P = 0.65, recalled in 2.32 s |
+| 6.414 | study 1 | - | 0.169 | chunk created |
+| 6.427 | study 2 | -1.190 | 0.241 |  |
+| 6.439 | study 3 | -0.772 | 0.278 |  |
+| 6.450 | study 4 | -0.565 | 0.303 |  |
+| 6.466 | study 5 | -0.496 | 0.312 |  |
+| 6.473 | study 6 | -0.329 | 0.338 |  |
+| 6.499 | study 7 | -0.394 | 0.328 |  |
+| 6.514 | study 8 | -0.316 | 0.340 |  |
+| 7.014 | exam | -0.333 | - | P = 0.81, recalled in 2.18 s |
+| 13.514 | 7 days after last study | -0.671 | - | P = 0.53, recalled in 2.46 s |
+| 20.514 | 14 days after | -0.812 | - | P = 0.39, not recalled |
+| 27.514 | 21 days after | -0.900 | - | P = 0.31, not recalled |
 
 **Spaced**
 
 | Day | Step | m before | Decay of new trace | Outcome |
 | --- | --- | --- | --- | --- |
-| 0.486 | study 1 | - | 0.169 | chunk created |
-| 0.512 | study 2 | -1.303 | 0.233 |  |
-| 2.486 | study 3 | -1.035 | 0.253 |  |
-| 2.510 | study 4 | -0.730 | 0.282 |  |
-| 4.495 | study 5 | -0.715 | 0.284 |  |
-| 4.510 | study 6 | -0.497 | 0.312 |  |
-| 6.498 | study 7 | -0.553 | 0.304 |  |
-| 6.511 | study 8 | -0.386 | 0.329 |  |
-| 7.011 | exam | -0.354 | 0.334 | P = 0.83, recalled in 1.89 s |
-| 13.511 | 7 days after last study | -0.538 | 0.306 | P = 0.70, recalled in 2.21 s |
+| 0.497 | study 1 | - | 0.169 | chunk created |
+| 0.510 | study 2 | -1.190 | 0.241 |  |
+| 2.494 | study 3 | -1.068 | 0.250 |  |
+| 2.505 | study 4 | -0.661 | 0.290 |  |
+| 4.494 | study 5 | -0.730 | 0.282 |  |
+| 4.501 | study 6 | -0.442 | 0.320 |  |
+| 6.499 | study 7 | -0.579 | 0.301 |  |
+| 6.514 | study 8 | -0.407 | 0.325 |  |
+| 7.014 | exam | -0.368 | - | P = 0.79, recalled in 2.24 s |
+| 13.514 | 7 days after last study | -0.620 | - | P = 0.58, recalled in 2.36 s |
+| 20.514 | 14 days after | -0.734 | - | P = 0.47, not recalled |
+| 27.514 | 21 days after | -0.809 | - | P = 0.39, not recalled |
 
-The word was recalled at every test in both conditions; what differs is the probability
-behind it. Later massed repetitions meet a more active chunk and so decay faster. Massed
-study is slightly ahead at the exam and behind 7 days after the last study.
+Outcomes are the same in both conditions here; what differs is the probability behind them.
+Later massed repetitions meet a more active chunk and so decay faster. Massed study is slightly
+ahead at the exam and behind at every later test.
 
 ## Results (30 learners, seeds 0-29)
 
-| | Massed | Spaced | Spaced - massed |
+Accuracy; delays count from the last study. Intervals are paired 95% CIs over learners (each
+seed is the same learner in both conditions).
+
+| Rule | Test | Massed | Spaced | Spaced - massed |
+| --- | --- | --- | --- | --- |
+| R1 every repetition | Exam (12 h) | 0.786 | 0.762 | -0.023 +/- 0.010 |
+| R1 every repetition | 7 days | 0.549 | 0.594 | +0.045 +/- 0.013 |
+| R1 every repetition | 14 days | 0.429 | 0.496 | +0.067 +/- 0.021 |
+| R1 every repetition | 21 days | 0.332 | 0.413 | +0.081 +/- 0.017 |
+| R2 once per session | Exam (12 h) | 0.058 | 0.532 | +0.474 +/- 0.063 |
+| R2 once per session | 7 days | 0.036 | 0.366 | +0.330 +/- 0.066 |
+| R2 once per session | 14 days | 0.028 | 0.286 | +0.258 +/- 0.063 |
+| R2 once per session | 21 days | 0.029 | 0.243 | +0.214 +/- 0.051 |
+| R3 effort | Exam (12 h) | 0.592 | 0.596 | +0.003 +/- 0.003 |
+| R3 effort | 7 days | 0.328 | 0.412 | +0.083 +/- 0.013 |
+| R3 effort | 14 days | 0.235 | 0.304 | +0.069 +/- 0.016 |
+| R3 effort | 21 days | 0.198 | 0.253 | +0.054 +/- 0.014 |
+| R4 successful recall | Exam (12 h) | 0.315 | 0.207 | -0.108 +/- 0.027 |
+| R4 successful recall | 7 days | 0.234 | 0.164 | -0.070 +/- 0.022 |
+| R4 successful recall | 14 days | 0.187 | 0.142 | -0.045 +/- 0.018 |
+| R4 successful recall | 21 days | 0.153 | 0.123 | -0.029 +/- 0.014 |
+
+Mean recall probability under R1:
+
+| Test | Massed | Spaced | Spaced - massed |
 | --- | --- | --- | --- |
-| Accuracy, exam (12 h after last study) | 0.778 | 0.758 | -0.019 |
-| Accuracy, 7 days after last study | 0.588 | 0.637 | +0.048 +/- 0.013 |
-| Mean p_recall, exam | 0.790 | 0.766 | -0.024 +/- 0.004 |
-| Mean p_recall, 7 days | 0.576 | 0.618 | +0.042 +/- 0.004 |
-| Forgetting (accuracy, exam -> 7 days) | 0.189 | 0.122 | |
-| Correct latency, exam (s) | 1.704 | 1.734 | |
-| Correct latency, 7 days (s) | 1.903 | 1.881 | |
+| Exam (12 h) | 0.788 | 0.764 | -0.024 +/- 0.004 |
+| 7 days | 0.535 | 0.578 | +0.044 +/- 0.004 |
+| 14 days | 0.423 | 0.487 | +0.064 +/- 0.005 |
+| 21 days | 0.357 | 0.427 | +0.070 +/- 0.006 |
 
-Intervals are paired 95% CIs over learners. All three success criteria hold. With 300
-learners the accuracy effects are -0.025 +/- 0.003 (exam) and +0.046 +/- 0.004 (7 days).
+- **R1 (main result).** Spacing helps without any extra rule: cramming is slightly ahead at the
+  exam, spacing is ahead from day 7 and the gap grows up to day 21. Criteria C1-C3 hold.
+- **R2.** The largest gap, but mostly built into the rule: massed study keeps 1 effective
+  repetition and spaced study 4. C2 fails because the gap is already largest at the exam.
+- **R3.** No difference at the exam and a spacing advantage at every later test. C1-C3 hold.
+- **R4.** The effect reverses: massed study is ahead at every test, so C1 fails. A word that cannot
+  be recalled at the next session teaches nothing, which hurts spaced study most.
+- Correct latency under R1 does not rise steadily after day 14: only the stronger memories are
+  still recalled, and only correct answers are averaged.
 
-Each seed is the same learner in both conditions, so the difference should be tested within
-learners. The separate error bars of the shared figure overlap because they include the
-spread between learners.
+## Sensitivity (rule R1, one parameter changed at a time, 30 learners)
 
-## Sensitivity (one parameter changed at a time, 30 learners)
+| Variant | Exam effect | 7 days massed | 7 days spaced | 7 days effect | 21 days effect |
+| --- | --- | --- | --- | --- | --- |
+| baseline (params.yaml) | -0.023 +/- 0.010 | 0.549 | 0.594 | +0.045 +/- 0.013 | +0.081 +/- 0.017 |
+| no activation-dependent decay (c = 0) | -0.004 +/- 0.003 | 0.979 | 0.976 | -0.003 +/- 0.004 | -0.003 +/- 0.003 |
+| successful tests also teach | -0.023 +/- 0.010 | 0.589 | 0.629 | +0.040 +/- 0.012 | +0.067 +/- 0.015 |
+| h = 0.01 | -0.002 +/- 0.003 | 0.682 | 0.693 | +0.012 +/- 0.007 | +0.030 +/- 0.010 |
+| h = 0.1 | -0.033 +/- 0.012 | 0.358 | 0.472 | +0.113 +/- 0.021 | +0.093 +/- 0.018 |
+| h = 0.3 | -0.032 +/- 0.012 | 0.210 | 0.337 | +0.128 +/- 0.030 | +0.110 +/- 0.026 |
+| h = 1 (no slowdown between sessions) | +0.018 +/- 0.009 | 0.099 | 0.238 | +0.139 +/- 0.036 | +0.097 +/- 0.033 |
+| tau = -0.9 | -0.017 +/- 0.007 | 0.721 | 0.760 | +0.039 +/- 0.012 | +0.083 +/- 0.018 |
+| tau = -0.4 | -0.028 +/- 0.013 | 0.331 | 0.377 | +0.046 +/- 0.013 | +0.052 +/- 0.014 |
+| no difficulty effect | -0.024 +/- 0.010 | 0.558 | 0.600 | +0.042 +/- 0.010 | +0.071 +/- 0.016 |
+| no learner noise | -0.021 +/- 0.010 | 0.522 | 0.585 | +0.062 +/- 0.017 | +0.077 +/- 0.017 |
 
-| Variant | Exam massed | Exam spaced | Exam effect | 7 days massed | 7 days spaced | 7 days effect (95% CI) |
-| --- | --- | --- | --- | --- | --- | --- |
-| baseline (params.yaml) | 0.778 | 0.758 | -0.019 | 0.588 | 0.637 | +0.048 +/- 0.013 |
-| no activation-dependent decay (c = 0) | 0.988 | 0.984 | -0.003 | 0.987 | 0.985 | -0.002 +/- 0.002 |
-| no testing effect | 0.778 | 0.758 | -0.019 | 0.552 | 0.603 | +0.050 +/- 0.012 |
-| h = 0.01 | 0.809 | 0.799 | -0.010 | 0.724 | 0.731 | +0.007 +/- 0.005 |
-| h = 0.1 | 0.722 | 0.690 | -0.032 | 0.404 | 0.507 | +0.102 +/- 0.020 |
-| h = 0.3 | 0.613 | 0.574 | -0.038 | 0.236 | 0.381 | +0.145 +/- 0.029 |
-| h = 1 (no slowdown between sessions) | 0.421 | 0.440 | +0.019 | 0.120 | 0.258 | +0.138 +/- 0.038 |
-| tau = -0.9 | 0.895 | 0.877 | -0.018 | 0.758 | 0.799 | +0.041 +/- 0.017 |
-| tau = -0.4 | 0.609 | 0.575 | -0.034 | 0.376 | 0.415 | +0.039 +/- 0.010 |
-| no difficulty effect | 0.785 | 0.761 | -0.024 | 0.594 | 0.633 | +0.039 +/- 0.011 |
-| no learner noise | 0.805 | 0.783 | -0.022 | 0.586 | 0.637 | +0.052 +/- 0.016 |
-
-- The 7-day advantage is positive in every variant that keeps activation-dependent decay,
+- The 7- and 21-day advantage is positive in every variant that keeps activation-dependent decay,
   and absent when it is removed (`c = 0`). That variant also sits near ceiling, so the
   comparison shows the mechanism is needed here, not how large its share is.
-- The size of the effect depends mostly on `h`. The published value gives about 5 points;
-  `h = 0.1` or more gives 10-15. We keep the published value and do not tune it.
+- The size of the 7-day effect depends mostly on `h`. The published value gives about 4-5
+  points; `h = 0.1` or more gives 11-14. We keep the published value and do not tune it.
 
 ## Limits
 
-- Parameters come from a different vocabulary experiment with 1- and 7-day gaps; nothing was
+- Parameters come from a different vocabulary experiment with 1- and 7-day gaps, so the 14- and
+  21-day tests extrapolate beyond the fitted range; nothing was
   fitted to human data for this task, so sizes are illustrative and only directions are compared.
 - `F`, the fixed time, the difficulty weight and the learner noise are assumptions.
+- The learning rules are the team's simplifications, not part of ACT-R. Pavlik and Anderson count
+  successful tests as practice; we do not, so that one test cannot change the next.
 - Criterion 3 (weaker memory, slower answer) follows directly from the latency equation. It is
   a consistency check, not an independent prediction.
 - Each word is its own chunk: no interference between similar words and no wrong answers,

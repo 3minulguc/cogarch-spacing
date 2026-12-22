@@ -8,12 +8,12 @@ from cogarch.models.actr import create_model
 from cogarch.sim.runner import load_model, run_one
 from cogarch.sim.schedules import build_schedule, load_items
 
-ITEM = Item("w01", "reluctant", "isteksiz", 0.5)
+ITEM = Item("w20", "generation", "nesil", 0.5)
 
 
 @pytest.fixture
 def params():
-    return load_model("actr")[1]
+    return {**load_model("actr")[1], "rule": "R1"}
 
 
 def without_learner_noise(params):
@@ -28,8 +28,8 @@ def p_after(params, lag):
     return model.recall_probability(ITEM)
 
 
-def retention_probability(params, schedule):
-    """Mean recall probability 7 days after the last study, from study alone (exam skipped)."""
+def retention_probability(params, schedule, label="retention_7d"):
+    """Mean recall probability at one test, from study alone (other tests skipped)."""
     items = load_items()
     by_id = {it.item_id: it for it in items}
     model = create_model()
@@ -38,7 +38,7 @@ def retention_probability(params, schedule):
     for ev in build_schedule(schedule, items):
         if ev.type == "study":
             model.study(by_id[ev.item_id], ev.t)
-        elif ev.label == "retention_7d":
+        elif ev.label == label:
             probabilities.append(model.test(by_id[ev.item_id], ev.t).p_recall)
     return sum(probabilities) / len(items)
 
@@ -47,8 +47,10 @@ def test_one_hour_beats_one_week(params):
     assert p_after(params, HOUR) > p_after(params, 7 * DAY)
 
 
-def test_spaced_beats_massed_after_seven_days(params):
-    assert retention_probability(params, "spaced") > retention_probability(params, "massed")
+@pytest.mark.parametrize("label", ["retention_7d", "retention_14d", "retention_21d"])
+def test_spaced_beats_massed_at_every_delay(params, label):
+    assert (retention_probability(params, "spaced", label)
+            > retention_probability(params, "massed", label))
 
 
 def test_no_spacing_benefit_with_fixed_decay(params):
@@ -65,7 +67,7 @@ def test_activation_matches_hand_calculation(params):
     model.study(ITEM, 100.0)
     model._advance(300.0)
     second_decay = c * 100.0 ** -a + a
-    assert model.activation("w01") == pytest.approx(math.log(300.0 ** -a + 200.0 ** -second_decay))
+    assert model.activation("w20") == pytest.approx(math.log(300.0 ** -a + 200.0 ** -second_decay))
 
 
 def test_unseen_item_is_not_recalled(params):
@@ -83,7 +85,42 @@ def test_testing_effect_switch(params, enabled, expected):
     model.reset([ITEM], easy, seed=0)
     model.study(ITEM, 0.0)
     assert model.test(ITEM, 60.0).recalled
-    assert len(model.traces["w01"]) == expected
+    assert len(model.traces["w20"]) == expected
+
+
+def test_tests_do_not_change_memory_by_default(params):
+    model = create_model()
+    model.reset([ITEM], {**params, "threshold": -50.0}, seed=0)
+    model.study(ITEM, 0.0)
+    before = list(model.traces["w20"])
+    assert model.test(ITEM, 60.0).recalled
+    assert model.traces["w20"] == before
+
+
+def test_weight_scales_the_new_trace(params):
+    """Under R3 the second trace enters activation multiplied by 1 - p_recall."""
+    model = create_model()
+    model.reset([ITEM], {**without_learner_noise(params), "rule": "R3"}, seed=0)
+    model.study(ITEM, 0.0)
+    model._advance(100.0)
+    p = model.recall_probability(ITEM)
+    model.study(ITEM, 100.0)
+    model._advance(300.0)
+    (_, d1, w1), (_, d2, w2) = model.traces["w20"]
+    assert (w1, w2) == (1.0, pytest.approx(1 - p))
+    assert model.activation("w20") == pytest.approx(math.log(300.0 ** -d1 + w2 * 200.0 ** -d2))
+
+
+@pytest.mark.parametrize("schedule, expected", [("massed", 1), ("spaced", 4)])
+def test_once_per_session_keeps_one_trace_per_session(params, schedule, expected):
+    items = load_items()
+    by_id = {it.item_id: it for it in items}
+    model = create_model()
+    model.reset(items, {**params, "rule": "R2"}, seed=0)
+    for ev in build_schedule(schedule, items):
+        if ev.type == "study":
+            model.study(by_id[ev.item_id], ev.t)
+    assert {len(tr) for tr in model.traces.values()} == {expected}
 
 
 def test_runner_is_reproducible_and_trace_is_valid_json(tmp_path):
