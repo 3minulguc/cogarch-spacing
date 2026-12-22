@@ -15,7 +15,8 @@ import yaml
 from cogarch.core import MemoryModel, TraceWriter
 from cogarch.sim.schedules import ROOT, SCHEDULE_DIR, build_schedule, load_items, load_schedule
 
-RESULT_COLUMNS = ["model", "schedule", "seed", "item_id", "test_label", "t", "recalled", "latency_s"]
+RESULT_COLUMNS = ["model", "schedule", "seed", "item_id", "test_label", "t", "recalled", "latency_s",
+                  "p_recall"]
 
 
 def load_model(name: str) -> tuple[MemoryModel, dict[str, Any]]:
@@ -57,11 +58,16 @@ def run_one(model: MemoryModel, params: dict, schedule: str, seed: int,
                 tw.write(model.study(item, ev.t), event="study", label=ev.label)
             else:
                 resp = model.test(item, ev.t)
+                if not 0.0 <= resp.p_recall <= 1.0:  # also catches NaN
+                    raise ValueError(
+                        f"{model.name}: p_recall must be in 0..1, got {resp.p_recall!r} "
+                        f"for {ev.item_id} at t={ev.t}")
                 tw.write(resp.trace, event="test", label=ev.label)
                 writer.writerow({
                     "model": model.name, "schedule": schedule, "seed": seed,
                     "item_id": ev.item_id, "test_label": ev.label, "t": ev.t,
                     "recalled": int(resp.recalled), "latency_s": round(resp.latency_s, 4),
+                    "p_recall": round(resp.p_recall, 6),
                 })
     return out
 

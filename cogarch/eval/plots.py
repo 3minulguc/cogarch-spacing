@@ -13,7 +13,7 @@ from cogarch.sim.schedules import ROOT  # noqa: E402
 
 FIGURES = ROOT / "figures"
 COLORS = {"massed": "#d1495b", "spaced": "#2e86ab", "expanding": "#66a182"}
-LABELS = {"exam_day7": "Exam (day 7)", "retention_day14": "One week later (day 14)"}
+LABELS = {"exam_day7": "Exam (day 7)", "retention_7d": "7 days after last study"}
 
 
 def plot_accuracy(models: list[str] | None = None) -> list:

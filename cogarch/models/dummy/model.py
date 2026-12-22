@@ -46,4 +46,4 @@ class DummyModel(MemoryModel):
             TraceEvent(t, self.cycle, "retrieve", "semantic", item.item_id, {"strength": round(s, 4)}),
             TraceEvent(t, self.cycle, "act", "none", item.item_id, {"answer": item.tr if recalled else None}),
         ]
-        return Response(item.item_id, recalled, item.tr if recalled else None, latency, trace)
+        return Response(item.item_id, recalled, item.tr if recalled else None, latency, s, trace)
