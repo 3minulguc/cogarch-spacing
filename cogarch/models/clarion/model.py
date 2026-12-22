@@ -5,8 +5,7 @@ import math
 import random
 from typing import Any
 
-from cogarch.core import HOUR, Item, MemoryModel, Response, TraceEvent
-
+from cogarch.core import HOUR, Item, LearningRule, MemoryModel, Response, TraceEvent
 
 class ClarionModel(MemoryModel):
     name = "clarion"
@@ -21,7 +20,8 @@ class ClarionModel(MemoryModel):
         self.fast: dict[str, float] = {}
         self.slow: dict[str, float] = {}
         self.last: dict[str, float] = {}
-        self.chunk: dict[str, list[float]] = {}
+        self.chunk: dict[str, list[tuple[float, float]]] = {}  # (time, weight)
+        self.rule = LearningRule(params["rule"], seed)
         self.cycle = 0
 
     # Fast and slow trace after forgetting
@@ -43,7 +43,7 @@ class ClarionModel(MemoryModel):
         times = self.chunk.get(item.item_id)
         if not times:
             return 0.0
-        b = math.log(sum(((t - u) / HOUR) ** -self.p["decay_d"] for u in times))
+        b = math.log(sum(((t - u) / HOUR) ** -self.p["decay_d"] * w for u, w in times))
         return 1 / (1 + math.exp(-(b - self.p["theta"]) / self.p["s"]))
 
     # Integration of the two levels
@@ -51,22 +51,19 @@ class ClarionModel(MemoryModel):
         bottom, top = self._bottom(item, t), self._top(item, t)
         return self.p["beta"] * top + (1 - self.p["beta"]) * bottom, top, bottom
 
-    # Create or strengthen the explicit chunk, at most once per session
-    def _strengthen(self, item: Item, t: float) -> bool:
-        times = self.chunk.setdefault(item.item_id, [])
-        if self.p["once_per_session"] and times and t - times[-1] < self.p["session_gap_h"] * HOUR:
-            return False
-        times.append(t)
-        return True
+
 
     # The card is shown: try to recall, then learn
     def study(self, item: Item, t: float) -> list[TraceEvent]:
         self.cycle += 1
         p, _, _ = self._recall(item, t)
-        ok = self.rng.random() < p
-        up = self._strengthen(item, t) if ok else False
+        outcome = self.rule.study(item.item_id, t, p)
+        ok, w = outcome.recalled, outcome.weight
+        up = ok and w > 0
+        if up:
+            self.chunk.setdefault(item.item_id, []).append((t, w))
         fast, slow = self._traces(item, t)
-        missing = 1 - min(1.0, fast + slow)
+        missing = w * (1 - min(1.0, fast + slow))
         k = item.item_id
         self.fast[k], self.slow[k] = fast + self.a_fast * missing, slow + self.a_slow * missing
         self.last[k] = t

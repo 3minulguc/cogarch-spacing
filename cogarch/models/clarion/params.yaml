@@ -10,8 +10,6 @@ tau_slow_h: 240.0 # slow trace fades in about 10 days, in hours (assumption)
 decay_d: 0.5 # forgetting rate of the explicit chunk; TODO(verify): Sun (2016)
 theta: -1.5 # activation where the chunk is half accessible (assumption)
 s: 0.5 # how sharp that threshold is (assumption)
-once_per_session: true # chunk is strengthened at most once per session (assumption)
-session_gap_h: 12.0 # a longer break than this starts a new session (assumption)
 
 # --- Integration and response ---
 beta: 0.5 # weight of the top level; bottom level gets 1 - beta (assumption)

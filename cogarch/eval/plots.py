@@ -76,10 +76,10 @@ def plot_spacing_effect(models: list[str] | None = None):
         ax.errorbar(range(len(TEST_ORDER)), ss.spacing_effect, yerr=ss.ci95, fmt="o",
                     markersize=8, capsize=4, linewidth=2, color=COLORS["spaced"])
         for i, (d, ci) in enumerate(zip(ss.spacing_effect, ss.ci95)):
-            ax.annotate(f"{d:+.3f} ± {ci:.3f}", (i, d), xytext=(10, 0),
-                        textcoords="offset points", va="center", fontsize=9)
-        ax.set_xticks(range(len(TEST_ORDER)), [LABELS[t] for t in TEST_ORDER])
-        ax.set_xlim(-0.4, len(TEST_ORDER) - 0.1)
+            ax.annotate(f"{d:+.2f}", (i, d + ci), xytext=(0, 5),
+                        textcoords="offset points", ha="center", fontsize=9)
+        ax.set_xticks(range(len(TEST_ORDER)), [LABELS[t] for t in TEST_ORDER], fontsize=8)
+        ax.set_xlim(-0.5, len(TEST_ORDER) - 0.5)
         ax.margins(y=0.2)
         ax.set_title(m)
         ax.grid(axis="y", alpha=0.3)
@@ -123,6 +123,9 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--models", nargs="*")
     args = ap.parse_args(argv)
+    global FIGURES
+    if args.models and len(args.models) == 1:  # one model: figures/<model>/, all models: figures/
+        FIGURES = FIGURES / args.models[0]
     for p in [*plot_accuracy(args.models), plot_spacing_effect(args.models),
               plot_rules(args.models)]:
         print(f"wrote {p.relative_to(ROOT)}")
