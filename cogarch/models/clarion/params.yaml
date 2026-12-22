@@ -1,0 +1,22 @@
+# CLARION model (NACS only). Values marked "assumption" are ours, not from a paper.
+
+# --- Bottom level (implicit): fast and slow trace ---
+a_fast: 0.5 # learning rate of the fast trace (assumption)
+a_slow: 0.15 # learning rate of the slow trace (assumption)
+tau_fast_h: 24.0 # fast trace fades in about a day, in hours (assumption)
+tau_slow_h: 240.0 # slow trace fades in about 10 days, in hours (assumption)
+
+# --- Top level (explicit chunk) ---
+decay_d: 0.5 # forgetting rate of the explicit chunk; TODO(verify): Sun (2016)
+theta: -1.5 # activation where the chunk is half accessible (assumption)
+s: 0.5 # how sharp that threshold is (assumption)
+
+# --- Integration and response ---
+beta: 0.5 # weight of the top level; bottom level gets 1 - beta (assumption)
+difficulty_weight: 0.3 # how much a hard word lowers the bottom level (assumption)
+latency_base_s: 0.8 # shortest response time in seconds (assumption)
+latency_scale_s: 1.5 # extra time for weak memories (assumption)
+fail_latency_s: 4.0 # time before giving up (assumption)
+
+# --- Differences between learners ---
+learner_noise_sd: 0.1 # random variation of the learning rates (assumption)
