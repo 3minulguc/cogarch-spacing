@@ -28,4 +28,8 @@ class MemoryModel(ABC):
 
     @abstractmethod
     def test(self, item: Item, t: float) -> Response:
-        """Only the English cue is shown; try to produce the Turkish answer."""
+        """Only the English cue is shown; try to produce the Turkish answer.
+
+        Response.p_recall is required: the probability (0..1) that this item is recalled
+        at time t. The runner rejects anything outside that range.
+        """

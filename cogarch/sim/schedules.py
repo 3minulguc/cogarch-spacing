@@ -3,9 +3,14 @@
 Time is in seconds since day 0, 09:00. Both conditions give every item the same
 number of study repetitions (REPS = 8), so only their distribution in time differs.
 
-massed : all 8 repetitions on day 6 at 19:00 in one session ("the night before").
-spaced : 2 repetitions on each of days 0, 2, 4, 6 (sessions at 19:00).
-tests  : day 7 09:00 ("exam_day7") and day 14 09:00 ("retention_day14"), no feedback.
+massed : all 8 repetitions on day 6 in one evening session ("the night before").
+spaced : 2 repetitions on each of days 0, 2, 4, 6.
+tests  : no feedback. "exam_day7" is 12 hours after each item's last study (day 7, from
+         09:00); "retention_7d" is exactly 7 days after it (day 13, from 21:00).
+
+The last block of every session starts at 21:00 whatever its length, and tests follow
+the item order of the final study block. So the gap between an item's last study and
+each test is identical for every item in every condition.
 """
 from __future__ import annotations
 
@@ -22,8 +27,8 @@ SCHEDULE_DIR = ROOT / "schedules"
 
 REPS = 8
 CARD_SECONDS = 30.0          # time between two consecutive cards in a session
-SESSION_START = 10 * HOUR    # 19:00 relative to the 09:00 origin
-TESTS = [(7 * DAY, "exam_day7"), (14 * DAY, "retention_day14")]
+LAST_BLOCK_START = 12 * HOUR  # 21:00 relative to the 09:00 origin
+TESTS = [(12 * HOUR, "exam_day7"), (7 * DAY, "retention_7d")]  # delay after last study
 
 # condition name -> list of (day, repetitions of every item in that session)
 CONDITIONS: dict[str, list[tuple[int, int]]] = {
@@ -43,25 +48,25 @@ def load_items(path: str | Path = ITEMS_FILE) -> list[Item]:
 
 def build_schedule(name: str, items: list[Item], seed: int = 0) -> list[Event]:
     """Study sessions interleave items in shuffled blocks: every item is seen once per
-    block before any item is seen again. Tests present items in shuffled order."""
+    block before any item is seen again. Tests reuse the order of the final study block."""
     if name not in CONDITIONS:
         raise ValueError(f"unknown schedule {name!r}; choose from {sorted(CONDITIONS)}")
     rng = random.Random(seed)
     ids = [it.item_id for it in items]
     events: list[Event] = []
     for day, reps in CONDITIONS[name]:
-        t = day * DAY + SESSION_START
+        block_seconds = len(ids) * CARD_SECONDS
+        t = day * DAY + LAST_BLOCK_START - (reps - 1) * block_seconds
         for _ in range(reps):
             block = ids[:]
             rng.shuffle(block)
             for item_id in block:
                 events.append(Event(t, "study", item_id, f"day{day}"))
                 t += CARD_SECONDS
-    for t0, label in TESTS:
-        block = ids[:]
-        rng.shuffle(block)
-        for k, item_id in enumerate(block):
-            events.append(Event(t0 + k * CARD_SECONDS, "test", item_id, label))
+    last_study = {e.item_id: e.t for e in events}  # events are in time order so far
+    for delay, label in TESTS:
+        for item_id, t_last in last_study.items():
+            events.append(Event(t_last + delay, "test", item_id, label))
     total = sum(r for _, r in CONDITIONS[name])
     assert total == REPS, f"{name} has {total} reps, expected {REPS}"
     return sorted(events, key=lambda e: e.t)

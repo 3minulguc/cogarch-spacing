@@ -1,6 +1,9 @@
 from collections import Counter
 
-from cogarch.sim.schedules import CONDITIONS, REPS, build_schedule, load_items
+from cogarch.core import DAY
+from cogarch.sim.schedules import (
+    CONDITIONS, REPS, SCHEDULE_DIR, TESTS, build_schedule, load_items, load_schedule,
+)
 
 
 def test_forty_items():
@@ -25,3 +28,21 @@ def test_time_ordered_and_tests_after_study():
     assert ts == sorted(ts)
     last_study = max(e.t for e in ev if e.type == "study")
     assert all(e.t > last_study for e in ev if e.type == "test")
+
+
+def test_same_gap_from_last_study_to_test_in_every_condition():
+    items = load_items()
+    delays = {label: delay for delay, label in TESTS}
+    assert delays["retention_7d"] == 7 * DAY
+    for name in CONDITIONS:
+        last = {}
+        for e in build_schedule(name, items):
+            if e.type == "study":
+                last[e.item_id] = e.t
+            else:
+                assert e.t - last[e.item_id] == delays[e.label], (name, e.item_id)
+
+
+def test_saved_schedules_match_generator():
+    for name in CONDITIONS:
+        assert load_schedule(SCHEDULE_DIR / f"{name}.json")[1] == build_schedule(name, load_items())
