@@ -1,6 +1,6 @@
 """Metrics shared by all models.
 
-python -m cogarch.eval.metrics [--models actr soar clarion]
+python -m cogarch.eval.metrics [--models actr soar clarion] [--rule R1]
 """
 from __future__ import annotations
 
@@ -10,21 +10,29 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from cogarch.core import RULES
 from cogarch.sim.schedules import ROOT
 
 RESULTS = ROOT / "results"
-TEST_ORDER = ["exam_day7", "retention_7d"]
+TEST_ORDER = ["exam_day7", "retention_7d", "retention_14d", "retention_21d",
+              "retention_28d"]
 
 
-def load_results(models: list[str] | None = None, results_dir: Path = RESULTS) -> pd.DataFrame:
+def load_results(models: list[str] | None = None, results_dir: Path = RESULTS,
+                 rule: str | None = "R1") -> pd.DataFrame:
+    """Results of one learning rule; rule=None loads all rules (see the "rule" column)."""
     frames = []
     for d in sorted(p for p in results_dir.iterdir() if p.is_dir()):
         if models and d.name not in models:
             continue
-        frames += [pd.read_csv(f) for f in d.glob("*_seed*.csv")]
+        sub = d / rule if rule and (d / rule).is_dir() else d
+        frames += [pd.read_csv(f) for f in sub.rglob("*_seed*.csv")]
     if not frames:
         raise FileNotFoundError(f"no result CSVs under {results_dir}")
-    return pd.concat(frames, ignore_index=True)
+    df = pd.concat(frames, ignore_index=True)
+    if "rule" not in df or df["rule"].isna().any():
+        raise ValueError("results without a rule column: rerun the model with the current runner")
+    return df if rule is None else df[df["rule"] == rule].reset_index(drop=True)
 
 
 def per_learner(df: pd.DataFrame) -> pd.DataFrame:
@@ -110,8 +118,9 @@ def criteria(df: pd.DataFrame) -> pd.DataFrame:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--models", nargs="*")
+    ap.add_argument("--rule", default="R1", choices=sorted(RULES))
     args = ap.parse_args(argv)
-    df = load_results(args.models)
+    df = load_results(args.models, rule=args.rule)
     pd.set_option("display.width", 140)
     print("== Summary ==\n", summary(df).round(3).to_string(index=False))
     print("\n== Spacing effect (spaced - massed, paired by seed, 95% CI) ==\n", spacing_effect(df).round(3).to_string(index=False))

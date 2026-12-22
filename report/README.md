@@ -3,7 +3,7 @@
 One Markdown file per section of the instructor's template
 (CSE3271-ProjectReportTemplate). Write in English, cite with APA (author, year), and keep
 the main text at 10-15 pages (maximum 20 including references). Kerem merges everything
-into the template .docx on 24-25 Dec.
+into the template .docx.
 
 | File | Template section (points) | Owner |
 | --- | --- | --- |
