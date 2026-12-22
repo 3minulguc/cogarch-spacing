@@ -101,6 +101,7 @@ class ActrModel(MemoryModel):
         m = self.activation(item.item_id)
         threshold = self.item_threshold(item)
         probability = self.recall_probability(item)
+        # Same as drawing `recalled` with p_recall, but the noisy value also sets latency.
         noisy = m + self.rng.logistic(0.0, self.p["noise_s"])
         recalled = noisy > threshold
         # A failed retrieval ends when a chunk exactly at threshold would have arrived.
@@ -123,4 +124,4 @@ class ActrModel(MemoryModel):
         ]
         if recalled and self.p["test_is_practice"]:
             trace.append(self._learn_event(item, t, "retrieval"))
-        return Response(item.item_id, recalled, answer, latency, trace)
+        return Response(item.item_id, recalled, answer, latency, probability, trace)

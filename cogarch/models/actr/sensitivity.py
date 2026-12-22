@@ -45,17 +45,17 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--seeds", default="0-29")
     args = ap.parse_args(argv)
     seeds = parse_seeds(args.seeds)
-    print("| Variant | Day 7 massed | Day 7 spaced | Day 7 effect "
-          "| Day 14 massed | Day 14 spaced | Day 14 effect (95% CI) |")
+    print("| Variant | Exam massed | Exam spaced | Exam effect "
+          "| 7 days massed | 7 days spaced | 7 days effect (95% CI) |")
     print("| --- | --- | --- | --- | --- | --- | --- |")
     for label, overrides in VARIANTS:
         acc = accuracies(overrides, seeds)
-        d7, d14 = acc["exam_day7"], acc["retention_day14"]
-        diff = d14["spaced"] - d14["massed"]
+        exam, late = acc["exam_day7"], acc["retention_7d"]
+        diff = late["spaced"] - late["massed"]
         ci = 1.96 * diff.std() / len(diff) ** 0.5
-        print(f"| {label} | {d7['massed'].mean():.3f} | {d7['spaced'].mean():.3f} "
-              f"| {(d7['spaced'] - d7['massed']).mean():+.3f} "
-              f"| {d14['massed'].mean():.3f} | {d14['spaced'].mean():.3f} "
+        print(f"| {label} | {exam['massed'].mean():.3f} | {exam['spaced'].mean():.3f} "
+              f"| {(exam['spaced'] - exam['massed']).mean():+.3f} "
+              f"| {late['massed'].mean():.3f} | {late['spaced'].mean():.3f} "
               f"| {diff.mean():+.3f} +/- {ci:.3f} |")
 
 

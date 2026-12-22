@@ -38,10 +38,10 @@ parameters are the values fitted by Pavlik and Anderson (2003, Table 1) to Japan
 vocabulary recall; they were not adjusted to our schedules. Latency scale, item difficulty and
 learner variability are our own assumptions.
 
-**What the model predicts.** Massed study is slightly ahead at the day-7 exam (0.78 vs 0.75)
-and behind on day 14 (0.59 vs 0.62; paired difference 0.033 ± 0.010, 95% CI, 30 simulated
-learners). The direction supports H1 and H2, but the day-14 advantage is small rather than the
-clear one H1 expected, and its size depends strongly on h.
+**What the model predicts.** Massed study is slightly ahead at the day-7 exam (0.78 vs 0.76)
+and behind 7 days after the last study (0.59 vs 0.64; paired difference 0.048 ± 0.013, 95% CI,
+30 simulated learners). The direction supports H1 and H2, but the advantage is modest and its
+size depends strongly on h.
 
 References for this section (for `07_references.md`):
 

@@ -28,31 +28,33 @@ def p_after(params, lag):
     return model.recall_probability(ITEM)
 
 
-def day14_probability(params, schedule):
-    """Mean day-14 recall probability from study alone (tests skipped)."""
+def retention_probability(params, schedule):
+    """Mean recall probability 7 days after the last study, from study alone (exam skipped)."""
     items = load_items()
     by_id = {it.item_id: it for it in items}
     model = create_model()
     model.reset(items, without_learner_noise(params), seed=0)
+    probabilities = []
     for ev in build_schedule(schedule, items):
         if ev.type == "study":
             model.study(by_id[ev.item_id], ev.t)
-    model._advance(14 * DAY)
-    return sum(model.recall_probability(it) for it in items) / len(items)
+        elif ev.label == "retention_7d":
+            probabilities.append(model.test(by_id[ev.item_id], ev.t).p_recall)
+    return sum(probabilities) / len(items)
 
 
 def test_one_hour_beats_one_week(params):
     assert p_after(params, HOUR) > p_after(params, 7 * DAY)
 
 
-def test_spaced_beats_massed_on_day14(params):
-    assert day14_probability(params, "spaced") > day14_probability(params, "massed")
+def test_spaced_beats_massed_after_seven_days(params):
+    assert retention_probability(params, "spaced") > retention_probability(params, "massed")
 
 
 def test_no_spacing_benefit_with_fixed_decay(params):
     """The benefit comes from activation-dependent decay: with c = 0 it disappears."""
     fixed = {**params, "decay_scale": 0.0}
-    assert day14_probability(fixed, "spaced") <= day14_probability(fixed, "massed")
+    assert retention_probability(fixed, "spaced") <= retention_probability(fixed, "massed")
 
 
 def test_activation_matches_hand_calculation(params):
@@ -70,7 +72,8 @@ def test_unseen_item_is_not_recalled(params):
     model = create_model()
     model.reset([ITEM], params, seed=0)
     resp = model.test(ITEM, 0.0)
-    assert not resp.recalled and resp.answer is None and math.isfinite(resp.latency_s)
+    assert not resp.recalled and resp.answer is None and resp.p_recall == 0.0
+    assert math.isfinite(resp.latency_s)
 
 
 @pytest.mark.parametrize("enabled, expected", [(True, 2), (False, 1)])
