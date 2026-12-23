@@ -1,0 +1,17 @@
+# SOAR model (phase 1: semantic memory only). Values marked "assumption" are ours, not from a paper.
+# These values stay the same for all four learning rules (R1-R4); do not tune them per rule.
+
+# --- Decision cycle ---
+cycle_s: 0.05            # one Soar decision cycle = 50 ms. Source: project plan; TODO(source) literature
+ok_cycles: 4             # cycles to answer when the word is retrieved (assumption)
+fail_cycles: 7           # cycles before giving up when it is not (assumption)
+
+# --- Semantic memory (base-level activation) ---
+smem_decay: 0.5          # forgetting rate d in A = ln(sum w * age^-d). TODO(verify): Soar manual, smem default
+min_lag_s: 1.0           # age floor in seconds, avoids dividing by zero (numerical choice)
+smem_threshold: -4.0     # activation where recall is 50% (assumption; picked only so p_recall is not 0 or 1 under R1)
+smem_noise: 0.4          # how sharp that threshold is (assumption)
+
+# --- Differences between items and learners ---
+difficulty_weight: 0.5   # hard words raise the threshold (assumption)
+learner_sd: 0.1          # random variation of each learner's threshold; depends only on the seed (assumption)
