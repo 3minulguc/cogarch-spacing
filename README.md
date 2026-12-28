@@ -4,8 +4,8 @@
 
 We compare massed study (all repetitions the evening before the exam) with spaced study
 (repetitions spread over days) of 40 English-Turkish vocabulary flashcards, and ask how
-each schedule affects recall accuracy and latency on the exam (day 7) and 7 days
-after the last study. The same task is modeled in three cognitive architectures, all mapped
+each schedule affects recall accuracy and latency at the exam (day 7) and 7, 14,
+21 and 28 days after the last study, under four learning rules (`cogarch/core/rules.py`). The same task is modeled in three cognitive architectures, all mapped
 onto the CoALA framework (Sumers et al., 2024):
 
 | Model | Owner | Key mechanism |
@@ -15,12 +15,15 @@ onto the CoALA framework (Sumers et al., 2024):
 | CLARION | Emin | Implicit (bottom) and explicit (top) levels |
 | Core, simulator, evaluation | Kerem | Shared interface, schedules, metrics, plots |
 
+**Team:** start with [`docs/project_plan.md`](docs/project_plan.md) (decisions and tasks) and
+[`docs/ekip_rehberi.md`](docs/ekip_rehberi.md) (setup, where things are, presentation Q&A).
+
 ## Quick start
 
 ```bash
 pip install -e ".[dev]"
 python -m cogarch.sim.schedules                      # writes schedules/*.json
-python -m cogarch.sim.runner --model dummy --schedule massed spaced --seeds 0-29
+python -m cogarch.sim.runner --model dummy --rule R1 R2 R3 R4 --seeds 0-29
 python -m cogarch.eval.metrics                       # prints summary table
 python -m cogarch.eval.plots                         # writes figures/*.png
 pytest
@@ -37,7 +40,7 @@ data/items.csv     40 English-Turkish word pairs with a difficulty from publishe
 data/items_norms.csv   the English and Turkish norm values behind each difficulty
 data/build_items.py    selection rule and sources; rebuilds both files
 schedules/         generated study/test schedules (JSON)
-results/<model>/   per-seed CSV results
+results/<model>/<rule>/   per-seed CSV results
 docs/ report/ slides/
 ```
 

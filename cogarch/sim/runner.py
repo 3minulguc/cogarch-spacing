@@ -1,6 +1,6 @@
 """Runs a model over schedules and seeds and writes per-seed result CSVs.
 
-python -m cogarch.sim.runner --model actr --schedule massed spaced --seeds 0-29 [--trace]
+python -m cogarch.sim.runner --model actr --schedule massed spaced --rule R1 R2 R3 R4 --seeds 0-29
 """
 from __future__ import annotations
 
@@ -12,10 +12,10 @@ from typing import Any
 
 import yaml
 
-from cogarch.core import MemoryModel, TraceWriter
+from cogarch.core import RULES, MemoryModel, TraceWriter
 from cogarch.sim.schedules import ROOT, SCHEDULE_DIR, build_schedule, load_items, load_schedule
 
-RESULT_COLUMNS = ["model", "schedule", "seed", "item_id", "test_label", "t", "recalled", "latency_s",
+RESULT_COLUMNS = ["model", "rule", "schedule", "seed", "item_id", "test_label", "t", "recalled", "latency_s",
                   "p_recall"]
 
 
@@ -39,13 +39,13 @@ def parse_seeds(spec: str) -> list[int]:
 
 
 def run_one(model: MemoryModel, params: dict, schedule: str, seed: int,
-            out_dir: Path, trace: bool = False) -> Path:
+            out_dir: Path, trace: bool = False, rule: str = "R1") -> Path:
     items = load_items()
     by_id = {it.item_id: it for it in items}
     sched_file = SCHEDULE_DIR / f"{schedule}.json"
     events = load_schedule(sched_file)[1] if sched_file.exists() else build_schedule(schedule, items)
 
-    model.reset(items, params, seed)
+    model.reset(items, {**params, "rule": rule}, seed)
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{schedule}_seed{seed}.csv"
     trace_path = out_dir / f"{schedule}_seed{seed}_trace.jsonl" if trace else None
@@ -64,7 +64,7 @@ def run_one(model: MemoryModel, params: dict, schedule: str, seed: int,
                         f"for {ev.item_id} at t={ev.t}")
                 tw.write(resp.trace, event="test", label=ev.label)
                 writer.writerow({
-                    "model": model.name, "schedule": schedule, "seed": seed,
+                    "model": model.name, "rule": rule, "schedule": schedule, "seed": seed,
                     "item_id": ev.item_id, "test_label": ev.label, "t": ev.t,
                     "recalled": int(resp.recalled), "latency_s": round(resp.latency_s, 4),
                     "p_recall": round(resp.p_recall, 6),
@@ -76,6 +76,7 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--model", required=True, help="package name under cogarch/models")
     ap.add_argument("--schedule", nargs="+", default=["massed", "spaced"])
+    ap.add_argument("--rule", nargs="+", default=["R1"], choices=sorted(RULES))
     ap.add_argument("--seeds", default="0-29")
     ap.add_argument("--trace", action="store_true", help="also write CoALA trace JSONL")
     ap.add_argument("--out", default=None, help="output folder (default results/<model>)")
@@ -83,10 +84,12 @@ def main(argv: list[str] | None = None) -> None:
 
     model, params = load_model(args.model)
     out_dir = Path(args.out) if args.out else ROOT / "results" / args.model
-    for schedule in args.schedule:
-        for seed in parse_seeds(args.seeds):
-            run_one(model, params, schedule, seed, out_dir, args.trace)
-        print(f"{args.model}/{schedule}: {len(parse_seeds(args.seeds))} seeds -> {out_dir}")
+    seeds = parse_seeds(args.seeds)
+    for rule in args.rule:
+        for schedule in args.schedule:
+            for seed in seeds:
+                run_one(model, params, schedule, seed, out_dir / rule, args.trace, rule)
+            print(f"{args.model}/{rule}/{schedule}: {len(seeds)} seeds -> {out_dir / rule}")
 
 
 if __name__ == "__main__":

@@ -29,7 +29,7 @@ class Event:
     t: float
     type: EventType
     item_id: str
-    label: str = ""     # tests: "exam_day7" | "retention_7d"; study: session name
+    label: str = ""     # tests: "exam_day7" | "retention_7d" | "retention_14d" | "retention_21d" | "retention_28d"; study: session name
 
 
 @dataclass

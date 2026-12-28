@@ -6,7 +6,8 @@ number of study repetitions (REPS = 8), so only their distribution in time diffe
 massed : all 8 repetitions on day 6 in one evening session ("the night before").
 spaced : 2 repetitions on each of days 0, 2, 4, 6.
 tests  : no feedback. "exam_day7" is 12 hours after each item's last study (day 7, from
-         09:00); "retention_7d" is exactly 7 days after it (day 13, from 21:00).
+         09:00); "retention_7d", "_14d", "_21d" and "_28d" are exactly 7, 14, 21 and 28
+         days after it.
 
 The last block of every session starts at 21:00 whatever its length, and tests follow
 the item order of the final study block. So the gap between an item's last study and
@@ -28,7 +29,9 @@ SCHEDULE_DIR = ROOT / "schedules"
 REPS = 8
 CARD_SECONDS = 30.0          # time between two consecutive cards in a session
 LAST_BLOCK_START = 12 * HOUR  # 21:00 relative to the 09:00 origin
-TESTS = [(12 * HOUR, "exam_day7"), (7 * DAY, "retention_7d")]  # delay after last study
+TESTS = [(12 * HOUR, "exam_day7"), (7 * DAY, "retention_7d"),  # delay after last study
+         (14 * DAY, "retention_14d"), (21 * DAY, "retention_21d"),
+         (28 * DAY, "retention_28d")]
 
 # condition name -> list of (day, repetitions of every item in that session)
 CONDITIONS: dict[str, list[tuple[int, int]]] = {

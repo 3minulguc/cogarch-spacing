@@ -12,14 +12,14 @@ def test_forty_items():
     assert len({it.item_id for it in items}) == 40
 
 
-def test_equal_study_reps_and_two_tests():
+def test_equal_study_reps_and_five_tests():
     items = load_items()
     for name in CONDITIONS:
         ev = build_schedule(name, items)
         study = Counter(e.item_id for e in ev if e.type == "study")
         tests = Counter(e.item_id for e in ev if e.type == "test")
         assert set(study.values()) == {REPS}, name
-        assert set(tests.values()) == {2}, name
+        assert set(tests.values()) == {5}, name
 
 
 def test_time_ordered_and_tests_after_study():
@@ -34,6 +34,9 @@ def test_same_gap_from_last_study_to_test_in_every_condition():
     items = load_items()
     delays = {label: delay for delay, label in TESTS}
     assert delays["retention_7d"] == 7 * DAY
+    assert delays["retention_14d"] == 14 * DAY
+    assert delays["retention_21d"] == 21 * DAY
+    assert delays["retention_28d"] == 28 * DAY
     for name in CONDITIONS:
         last = {}
         for e in build_schedule(name, items):
