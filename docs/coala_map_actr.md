@@ -171,3 +171,39 @@ Figures: `figures/actr/` (`rules_comparison.png` shows all four rules).
   a consistency check, not an independent prediction.
 - Each word is its own chunk: no interference between similar words and no wrong answers,
   only omissions.
+
+## Text for the shared report sections
+
+Ready for Kerem to copy; the numbers are the ones above.
+
+### `02d_comparison.md`, ACT-R column
+
+| Criterion | ACT-R |
+| --- | --- |
+| Representation | One declarative chunk per English-Turkish pair, with a history of weighted traces |
+| Memory and retrieval | Activation sums the traces; recall succeeds above a noisy threshold, and latency falls with activation |
+| Learning | Each study event adds a trace; the learning rule sets its weight |
+| Forgetting | Power-law decay; a trace added while the word is still active fades faster |
+| Control / decision | Fixed control flow; no production or utility learning |
+| Free parameters (count) | 10: 5 published values (Pavlik & Anderson, 2003), 5 assumptions; none tuned |
+| Explains spacing effect? (C1-C3 results) | Yes under R1 and R3 (C1-C3 hold); R2 fails C2, R4 fails C1 |
+| Main limitation | Effect size depends strongly on `h`; no interference, so no wrong answers |
+
+### `03_model.md`
+
+- Memory structures: the CoALA table at the top of this file.
+- Actions and cycle: study is observe -> learn; test is observe -> retrieve -> act.
+- Learning, retrieval and updates: the "Equations" section.
+- Worked example: the "Worked trace" section.
+
+### `05_results.md`, interpretation of ACT-R
+
+Under R1, ACT-R shows a spacing advantage without any extra learning assumption. Massed study is
+slightly ahead at the exam (0.786 vs 0.762), because its repetitions are recent, but spaced study
+is ahead after 7 days (0.594 vs 0.549) and after 28 days (0.399 vs 0.321). The reason is
+activation-dependent decay: massed repetitions meet a word that is still active, so their traces
+fade faster. Removing this mechanism removes the advantage. The size is less certain than the
+direction, since it depends mostly on the between-session scaling `h`, and tests from 14 days on
+lie beyond the range the parameters were fitted to. The learning rule also matters: the
+advantage holds under R3, is largely built into R2, and reverses under R4, where spaced words that
+are forgotten between sessions gain nothing from the next repetition.
