@@ -47,7 +47,7 @@ def test_one_hour_beats_one_week(params):
     assert p_after(params, HOUR) > p_after(params, 7 * DAY)
 
 
-@pytest.mark.parametrize("label", ["retention_7d", "retention_14d", "retention_21d"])
+@pytest.mark.parametrize("label", ["retention_7d", "retention_14d", "retention_21d", "retention_28d"])
 def test_spaced_beats_massed_at_every_delay(params, label):
     assert (retention_probability(params, "spaced", label)
             > retention_probability(params, "massed", label))

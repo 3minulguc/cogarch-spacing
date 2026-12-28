@@ -51,14 +51,14 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--seeds", default="0-29")
     args = ap.parse_args(argv)
     seeds = parse_seeds(args.seeds)
-    print("| Variant | Exam effect | 7 days massed | 7 days spaced | 7 days effect | 21 days effect |")
+    print("| Variant | Exam effect | 7 days massed | 7 days spaced | 7 days effect | 28 days effect |")
     print("| --- | --- | --- | --- | --- | --- |")
     for label, overrides in VARIANTS:
         acc = accuracies(overrides, seeds)
         week = acc["retention_7d"]
         print(f"| {label} | {effect(acc, 'exam_day7')} "
               f"| {week['massed'].mean():.3f} | {week['spaced'].mean():.3f} "
-              f"| {effect(acc, 'retention_7d')} | {effect(acc, 'retention_21d')} |")
+              f"| {effect(acc, 'retention_7d')} | {effect(acc, 'retention_28d')} |")
 
 
 if __name__ == "__main__":

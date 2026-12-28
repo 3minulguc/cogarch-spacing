@@ -45,7 +45,7 @@ learner variability are our own assumptions.
 **What the model predicts.** Under the baseline rule R1, massed study is slightly ahead at the
 exam (0.79 vs 0.76) and behind 7 days after the last study (0.55 vs 0.59; paired difference
 0.045 ± 0.013, 95% CI, 30 simulated learners). The gap grows to 0.067 ± 0.021 after 14 days and
-0.081 ± 0.017 after 21 days. The direction supports H1 and H2, but the advantage is modest and
+0.081 ± 0.017 after 21, and is 0.078 ± 0.018 after 28. The direction supports H1 and H2, but the advantage is modest and
 its size depends strongly on h. The other rules show how far this depends on what a repetition
 teaches. Learning by effort (R3) keeps the 7-day advantage (0.083 ± 0.013). Counting one
 repetition per session (R2) enlarges it to 0.330 ± 0.066, largely because the rule itself leaves

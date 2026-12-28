@@ -24,6 +24,23 @@ Owner: Yiğit. Code: `cogarch/models/actr/`. Parameters and sources: `params.yam
 - Latency: `fixed + F * exp(-m_noisy)`; a failed retrieval takes `fixed + F * exp(-tau)`
 - Time between sessions is multiplied by `h` before ages are computed.
 
+### Parameter check
+
+| Parameter | Symbol | Value | Source |
+| --- | --- | --- | --- |
+| `decay_intercept` | a | 0.167 | Pavlik & Anderson (2003), Table 1 |
+| `decay_scale` | c | 0.232 | same table ("scale decay") |
+| `noise_s` | s | 0.252 | same table |
+| `threshold` | tau | -0.669 | same table |
+| `between_session_scale` | h | 0.031 | same table ("intervening events") |
+| `latency_factor_s`, `fixed_time_s` | F | 1.0, 0.5 | our assumption |
+| `difficulty_weight` | | 0.5 | our assumption |
+| `learner_threshold_sd`, `learner_decay_sd` | | 0.15, 0.10 | our assumption |
+
+The five published values were compared with the image of Table 1 (fifth page of the paper) and
+match. PDF: https://www.gwern.net/docs/www/act-r.psy.cmu.edu/f4b85d71f1bd93309c094119607097a071bb09e3.pdf
+The 2005 paper's own parameter table was not accessible, so no value is attributed to it.
+
 ## Worked trace: *generation* -> *nesil* (w20, rule R1, seed 0)
 
 Word ids follow difficulty, so w20 is a mid-difficulty word (0.358); the first seed was taken.
@@ -45,6 +62,7 @@ Word ids follow difficulty, so w20 is a mid-difficulty word (0.358); the first s
 | 13.514 | 7 days after last study | -0.671 | - | P = 0.53, recalled in 2.46 s |
 | 20.514 | 14 days after | -0.812 | - | P = 0.39, not recalled |
 | 27.514 | 21 days after | -0.900 | - | P = 0.31, not recalled |
+| 34.514 | 28 days after | -0.964 | - | P = 0.26, not recalled |
 
 **Spaced**
 
@@ -62,6 +80,7 @@ Word ids follow difficulty, so w20 is a mid-difficulty word (0.358); the first s
 | 13.514 | 7 days after last study | -0.620 | - | P = 0.58, recalled in 2.36 s |
 | 20.514 | 14 days after | -0.734 | - | P = 0.47, not recalled |
 | 27.514 | 21 days after | -0.809 | - | P = 0.39, not recalled |
+| 34.514 | 28 days after | -0.866 | - | P = 0.34, not recalled |
 
 Outcomes are the same in both conditions here; what differs is the probability behind them.
 Later massed repetitions meet a more active chunk and so decay faster. Massed study is slightly
@@ -78,18 +97,22 @@ seed is the same learner in both conditions).
 | R1 every repetition | 7 days | 0.549 | 0.594 | +0.045 +/- 0.013 |
 | R1 every repetition | 14 days | 0.429 | 0.496 | +0.067 +/- 0.021 |
 | R1 every repetition | 21 days | 0.332 | 0.413 | +0.081 +/- 0.017 |
+| R1 every repetition | 28 days | 0.321 | 0.399 | +0.078 +/- 0.018 |
 | R2 once per session | Exam (12 h) | 0.058 | 0.532 | +0.474 +/- 0.063 |
 | R2 once per session | 7 days | 0.036 | 0.366 | +0.330 +/- 0.066 |
 | R2 once per session | 14 days | 0.028 | 0.286 | +0.258 +/- 0.063 |
 | R2 once per session | 21 days | 0.029 | 0.243 | +0.214 +/- 0.051 |
+| R2 once per session | 28 days | 0.023 | 0.230 | +0.207 +/- 0.055 |
 | R3 effort | Exam (12 h) | 0.592 | 0.596 | +0.003 +/- 0.003 |
 | R3 effort | 7 days | 0.328 | 0.412 | +0.083 +/- 0.013 |
 | R3 effort | 14 days | 0.235 | 0.304 | +0.069 +/- 0.016 |
 | R3 effort | 21 days | 0.198 | 0.253 | +0.054 +/- 0.014 |
+| R3 effort | 28 days | 0.173 | 0.239 | +0.066 +/- 0.013 |
 | R4 successful recall | Exam (12 h) | 0.315 | 0.207 | -0.108 +/- 0.027 |
 | R4 successful recall | 7 days | 0.234 | 0.164 | -0.070 +/- 0.022 |
 | R4 successful recall | 14 days | 0.187 | 0.142 | -0.045 +/- 0.018 |
 | R4 successful recall | 21 days | 0.153 | 0.123 | -0.029 +/- 0.014 |
+| R4 successful recall | 28 days | 0.152 | 0.131 | -0.021 +/- 0.011 |
 
 Mean recall probability under R1:
 
@@ -99,9 +122,11 @@ Mean recall probability under R1:
 | 7 days | 0.535 | 0.578 | +0.044 +/- 0.004 |
 | 14 days | 0.423 | 0.487 | +0.064 +/- 0.005 |
 | 21 days | 0.357 | 0.427 | +0.070 +/- 0.006 |
+| 28 days | 0.312 | 0.384 | +0.072 +/- 0.007 |
 
 - **R1 (main result).** Spacing helps without any extra rule: cramming is slightly ahead at the
-  exam, spacing is ahead from day 7 and the gap grows up to day 21. Criteria C1-C3 hold.
+  exam, spacing is ahead from the 7-day test on. The gap grows until 21 days and is about
+  the same at 28. Criteria C1-C3 hold.
 - **R2.** The largest gap, but mostly built into the rule: massed study keeps 1 effective
   repetition and spaced study 4. C2 fails because the gap is already largest at the exam.
 - **R3.** No difference at the exam and a spacing advantage at every later test. C1-C3 hold.
@@ -110,23 +135,25 @@ Mean recall probability under R1:
 - Correct latency under R1 does not rise steadily after day 14: only the stronger memories are
   still recalled, and only correct answers are averaged.
 
+Figures: `figures/actr/` (`rules_comparison.png` shows all four rules).
+
 ## Sensitivity (rule R1, one parameter changed at a time, 30 learners)
 
-| Variant | Exam effect | 7 days massed | 7 days spaced | 7 days effect | 21 days effect |
+| Variant | Exam effect | 7 days massed | 7 days spaced | 7 days effect | 28 days effect |
 | --- | --- | --- | --- | --- | --- |
-| baseline (params.yaml) | -0.023 +/- 0.010 | 0.549 | 0.594 | +0.045 +/- 0.013 | +0.081 +/- 0.017 |
-| no activation-dependent decay (c = 0) | -0.004 +/- 0.003 | 0.979 | 0.976 | -0.003 +/- 0.004 | -0.003 +/- 0.003 |
-| successful tests also teach | -0.023 +/- 0.010 | 0.589 | 0.629 | +0.040 +/- 0.012 | +0.067 +/- 0.015 |
-| h = 0.01 | -0.002 +/- 0.003 | 0.682 | 0.693 | +0.012 +/- 0.007 | +0.030 +/- 0.010 |
-| h = 0.1 | -0.033 +/- 0.012 | 0.358 | 0.472 | +0.113 +/- 0.021 | +0.093 +/- 0.018 |
-| h = 0.3 | -0.032 +/- 0.012 | 0.210 | 0.337 | +0.128 +/- 0.030 | +0.110 +/- 0.026 |
-| h = 1 (no slowdown between sessions) | +0.018 +/- 0.009 | 0.099 | 0.238 | +0.139 +/- 0.036 | +0.097 +/- 0.033 |
-| tau = -0.9 | -0.017 +/- 0.007 | 0.721 | 0.760 | +0.039 +/- 0.012 | +0.083 +/- 0.018 |
-| tau = -0.4 | -0.028 +/- 0.013 | 0.331 | 0.377 | +0.046 +/- 0.013 | +0.052 +/- 0.014 |
-| no difficulty effect | -0.024 +/- 0.010 | 0.558 | 0.600 | +0.042 +/- 0.010 | +0.071 +/- 0.016 |
-| no learner noise | -0.021 +/- 0.010 | 0.522 | 0.585 | +0.062 +/- 0.017 | +0.077 +/- 0.017 |
+| baseline (params.yaml) | -0.023 +/- 0.010 | 0.549 | 0.594 | +0.045 +/- 0.013 | +0.078 +/- 0.018 |
+| no activation-dependent decay (c = 0) | -0.004 +/- 0.003 | 0.979 | 0.976 | -0.003 +/- 0.004 | -0.001 +/- 0.002 |
+| successful tests also teach | -0.023 +/- 0.010 | 0.589 | 0.629 | +0.040 +/- 0.012 | +0.063 +/- 0.011 |
+| h = 0.01 | -0.002 +/- 0.003 | 0.682 | 0.693 | +0.012 +/- 0.007 | +0.033 +/- 0.011 |
+| h = 0.1 | -0.033 +/- 0.012 | 0.358 | 0.472 | +0.113 +/- 0.021 | +0.095 +/- 0.024 |
+| h = 0.3 | -0.032 +/- 0.012 | 0.210 | 0.337 | +0.128 +/- 0.030 | +0.102 +/- 0.026 |
+| h = 1 (no slowdown between sessions) | +0.018 +/- 0.009 | 0.099 | 0.238 | +0.139 +/- 0.036 | +0.090 +/- 0.030 |
+| tau = -0.9 | -0.017 +/- 0.007 | 0.721 | 0.760 | +0.039 +/- 0.012 | +0.072 +/- 0.015 |
+| tau = -0.4 | -0.028 +/- 0.013 | 0.331 | 0.377 | +0.046 +/- 0.013 | +0.044 +/- 0.014 |
+| no difficulty effect | -0.024 +/- 0.010 | 0.558 | 0.600 | +0.042 +/- 0.010 | +0.073 +/- 0.016 |
+| no learner noise | -0.021 +/- 0.010 | 0.522 | 0.585 | +0.062 +/- 0.017 | +0.086 +/- 0.017 |
 
-- The 7- and 21-day advantage is positive in every variant that keeps activation-dependent decay,
+- The 7- and 28-day advantage is positive in every variant that keeps activation-dependent decay,
   and absent when it is removed (`c = 0`). That variant also sits near ceiling, so the
   comparison shows the mechanism is needed here, not how large its share is.
 - The size of the 7-day effect depends mostly on `h`. The published value gives about 4-5
@@ -134,8 +161,8 @@ Mean recall probability under R1:
 
 ## Limits
 
-- Parameters come from a different vocabulary experiment with 1- and 7-day gaps, so the 14- and
-  21-day tests extrapolate beyond the fitted range; nothing was
+- Parameters come from a different vocabulary experiment with 1- and 7-day gaps, so the tests from
+  14 days on extrapolate beyond the fitted range; nothing was
   fitted to human data for this task, so sizes are illustrative and only directions are compared.
 - `F`, the fixed time, the difficulty weight and the learner noise are assumptions.
 - The learning rules are the team's simplifications, not part of ACT-R. Pavlik and Anderson count
