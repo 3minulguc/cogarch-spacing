@@ -95,8 +95,9 @@ Accuracy, massed / spaced:
 
 Figure: `figures/clarion/rules_comparison.png`.
 
-→ python -m cogarch.models.clarion.sensitivity
-Rule R1
+## Sensitivity (rule R1, one parameter changed at a time, 30 learners)
+
+`python -m cogarch.models.clarion.sensitivity` prints this table. The main values stay the same.
 
 | Variant                 | Exam effect      | 7 days massed | 7 days spaced | 7 days effect    | 28 days effect   |
 | ----------------------- | ---------------- | ------------- | ------------- | ---------------- | ---------------- |
@@ -125,6 +126,11 @@ Rule R1
 | difficulty_weight = 0.6 | -0.143 +/- 0.018 | 0.379         | 0.258         | -0.122 +/- 0.018 | -0.092 +/- 0.019 |
 | learner_noise_sd = 0.0  | -0.121 +/- 0.016 | 0.414         | 0.294         | -0.120 +/- 0.019 | -0.093 +/- 0.017 |
 | learner_noise_sd = 0.2  | -0.119 +/- 0.024 | 0.408         | 0.292         | -0.117 +/- 0.021 | -0.088 +/- 0.016 |
+
+- The R1 result depends on `beta`, the weight of the explicit level. With a low `beta`, spaced
+  study is ahead after 7 days. We did not change our main value because of this.
+- For the other parameters we tried a lower and a higher value. Massed study stayed ahead at 7
+  and 28 days.
 
 ## Limits
 
